@@ -1,0 +1,4 @@
+cost_center,cloud_vendor,warehouse_engine,monthly_compute_spend_usd,monthly_egress_spend_usd,sla_uptime_pct,row_count_estimate
+FIN-OPS-01,Microsoft Azure,SQL Server / Synapse,7400,650,99.9,1400000
+FIN-OPS-02,AWS,Redshift,6100,920,99.5,1400000
+FIN-OPS-03,On-Premises,Oracle Exadata,9800,0,99.9,1400000

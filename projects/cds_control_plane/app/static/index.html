@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDS GovernanceFirst™ Data Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <!-- Sticky Top Navigation Bar (2-Column Balanced Grid) -->
+  <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-6 py-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+      <!-- Left Column: Brand Identity & Logged-In Session Strip -->
+      <div class="lg:col-span-5 space-y-2">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="navigateToPage(1)">
+          <div id="brandLogoMonogram" class="h-10 w-10 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold shrink-0">CDS</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="brandSiteTitle" class="text-base md:text-lg font-semibold tracking-tight truncate">Clear Data Solutions Inc.</h1>
+              <span id="brandMethodologyBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 shrink-0">GovernanceFirst™</span>
+            </div>
+            <p id="brandSiteSubtitle" class="text-[11px] text-slate-400 truncate">ClearDataSolutionsInc.net • Enterprise Data Products, Modernization &amp; Multi-Cloud Governance</p>
+          </div>
+        </div>
+
+        <div id="loggedInUserBadge" class="text-[10px] text-slate-400 flex items-center gap-1.5 pl-0.5">
+          <span id="loggedInStatusDot" class="h-2 w-2 rounded-full bg-slate-600 shrink-0"></span>
+          <span id="loggedInUserText" class="truncate">Logged in as: Guest (Not Verified)</span>
+          <button id="logoutVisitorBtn" type="button" onclick="logoutVisitorProfile()" class="hidden ml-1.5 text-rose-300 hover:text-rose-200 underline shrink-0">Sign out</button>
+        </div>
+      </div>
+
+      <!-- Right Column: Step Navigation (Top Row) + Action Buttons (Bottom Row) -->
+      <div class="lg:col-span-7 flex flex-col items-start lg:items-end justify-center gap-2">
+        <!-- Row 1: Two-Page Step Indicator -->
+        <nav class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-full p-1 text-xs">
+          <button id="navStep1" onclick="navigateToPage(1)" class="px-3.5 py-1 rounded-full font-semibold bg-emerald-500 text-slate-950 transition whitespace-nowrap">
+            1. Paradigm &amp; Dimensions
+          </button>
+          <button id="navStep2" onclick="gatedNavigatePage(2, 'Top Stepper: Guided Evaluation & ROI')" class="px-3.5 py-1 rounded-full font-medium text-slate-400 hover:text-white transition whitespace-nowrap">
+            2. Guided Evaluation &amp; ROI
+          </button>
+        </nav>
+
+        <!-- Row 2: Action & Portal Buttons -->
+        <div id="publicNavRight" class="flex flex-wrap items-center justify-start lg:justify-end gap-2">
+          <button id="myTrialsNavBtn" onclick="openProvisionInspectorModal()" title="Authentication required to view provisioning results" class="text-xs px-3 py-1.5 rounded-md border border-slate-700 bg-slate-900/90 text-slate-400 hover:border-amber-400/50 hover:text-amber-200 font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+            <span>🔒</span>
+            <span>My Trials &amp; Results</span>
+          </button>
+          <button id="partnerPortalLink" onclick="gatedNavigateUrl('/partners', 'Header: Partner Portal CTA')" class="text-xs px-3 py-1.5 rounded-md border border-indigo-500/40 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20 font-medium whitespace-nowrap">Partner Portal</button>
+          <a id="adminPortalNavBtn" href="/v1/discover/admin-portal" target="_blank" class="hidden text-xs px-3 py-1.5 rounded-md border border-sky-400/60 bg-sky-500/20 text-sky-200 hover:bg-sky-500/30 font-semibold transition flex items-center gap-1.5 whitespace-nowrap shadow-sm shadow-sky-500/20">
+            <span>🛡️</span>
+            <span id="adminPortalBtnLabel">Admin Portal</span>
+          </a>
+          <button onclick="gatedNavigatePage(2, 'Header: Explore Solutions CTA')" class="text-xs px-3.5 py-1.5 rounded-md bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 whitespace-nowrap">Explore Solutions →</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 1: EXECUTIVE PARADIGM & GOVERNANCE-FIRST DIMENSIONS REPOSITORY   -->
+  <!-- ===================================================================== -->
+  <main id="page1View" class="max-w-6xl mx-auto px-6 py-8 space-y-10">
+    <!-- Public Release & Continuous Updates Banner (IaD-Driven) -->
+    <section id="publicReleaseBanner" class="bg-gradient-to-r from-amber-950/45 via-slate-900 to-sky-950/40 border border-amber-500/35 rounded-2xl p-5 md:p-6 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
+            <span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping"></span>
+            <span id="relStatusBadge">Public Release • Continuous Updates in Progress</span>
+          </div>
+          <h3 id="relHeadline" class="text-base md:text-lg font-bold text-white">
+            Site Under Active Continuous Enhancement — Check Back Regularly for Latest Releases
+          </h3>
+          <p id="relMessage" class="text-xs text-slate-300 leading-relaxed">
+            ClearDataSolutionsInc.net is live in public release with continuous weekly rollouts across GovernanceFirst™ data products, multi-cloud AI gateways, and sandbox automation. Prefer automatic notifications? Leave your email to receive instant release alerts.
+          </p>
+        </div>
+
+        <form id="releaseAlertForm" onsubmit="submitReleaseAlert(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+          <input id="relEmailInput" name="email" type="email" required placeholder="Enter work email for release alerts..." class="bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-xs text-slate-100 w-full sm:w-64 focus:outline-none focus:border-amber-400" />
+          <select id="releaseAlertTopicSelect" name="alert_topic" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:border-amber-400">
+            <option value="All Platform & Data Product Releases">All Releases</option>
+            <option value="Clear Data Solutions Executive Newsletter">Newsletter</option>
+            <option value="Data Products & GovernanceFirst Packs">Data Products</option>
+            <option value="Enterprise AI & Multi-Cloud Gateways">Enterprise AI</option>
+            <option value="Partner Co-Sell Program Updates">Partner Updates</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 transition whitespace-nowrap">
+            Notify Me →
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Hero Banner -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/35 border border-slate-800 rounded-2xl p-8 md:p-10 shadow-2xl space-y-5">
+      <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full">
+        <span>Certified Enterprise Data Products</span>
+      </div>
+      <h2 id="heroHeader" class="text-3xl md:text-4xl font-bold tracking-tight text-white">
+        Enterprise Data Products Built on GovernanceFirst™
+      </h2>
+      <div id="heroBodyHtml" class="text-slate-300 text-base leading-relaxed max-w-4xl space-y-2"></div>
+    </section>
+
+    <!-- Paradigm Dimensions Grid (Header Repository) -->
+    <section class="space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Governance-First Dimensions Repository</span>
+          <h3 id="paradigmSectionTitle" class="text-xl md:text-2xl font-bold text-white mt-1">
+            Why Enterprises Are Standardizing on Clear Data Solutions' GovernanceFirst™ Paradigm
+          </h3>
+        </div>
+        <!-- Category Filter Pills -->
+        <div id="categoryFilterBar" class="flex flex-wrap gap-1.5 text-xs">
+          <button onclick="filterDimensions('ALL')" data-cat="ALL" class="dim-cat-btn px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">All Dimensions</button>
+          <button onclick="filterDimensions('715000000')" data-cat="715000000" class="dim-cat-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white">Data Governance</button>
+          <button onclick="filterDimensions('715000001')" data-cat="715000001" class="dim-cat-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white">CBA &amp; ROI</button>
+          <button onclick="filterDimensions('715000002')" data-cat="715000002" class="dim-cat-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white">Licensing &amp; Cost Control</button>
+          <button onclick="filterDimensions('715000003')" data-cat="715000003" class="dim-cat-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white">Project Planning</button>
+        </div>
+      </div>
+
+      <div id="dimensionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Full-Spectrum Enterprise Services & Modernization Section -->
+    <section id="servicesShowcaseSection" class="space-y-5 pt-2 border-t border-slate-800/80">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div class="space-y-1 max-w-3xl">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Full-Spectrum Delivery &amp; Advisory Capabilities</span>
+          <h3 id="servicesSectionHeader" class="text-xl md:text-2xl font-bold text-white">
+            Multi-Cloud Consulting, Modernization, Networking &amp; Technical Support
+          </h3>
+          <p id="servicesSectionSubtitle" class="text-xs md:text-sm text-slate-300 leading-relaxed">
+            Vendor-agnostic engineering across AWS, Google Cloud, Microsoft, Oracle, and IBM—covering enterprise data warehousing, zero-trust networking, legacy modernization, on-premises infrastructure, and 24/7 technical support.
+          </p>
+        </div>
+        <button onclick="startServiceConsultation('General Enterprise Services')" class="shrink-0 text-xs px-4 py-2 rounded-lg bg-indigo-500/15 border border-indigo-400/40 text-indigo-200 font-semibold hover:bg-indigo-500/25 transition">
+          Scope a Custom / Modernization Engagement →
+        </button>
+      </div>
+
+      <!-- Enterprise AI & Multi-Model Governance Spotlight Strip -->
+      <div class="bg-gradient-to-r from-slate-900 via-purple-950/25 to-slate-900 border border-purple-500/35 rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-purple-300">
+              <span>🧠 Enterprise AI • Multi-Model Governance &amp; Token FinOps</span>
+            </div>
+            <h4 class="text-lg font-bold text-white">
+              Adopt Frontier &amp; Open-Weight AI Models Safely—Cutting Inference Costs by 45% &amp; Time-to-Market by 65%
+            </h4>
+          </div>
+          <button onclick="startServiceConsultation('Enterprise AI & Multi-Model Governance')" class="shrink-0 text-xs px-4 py-2 rounded-lg bg-purple-500/20 border border-purple-400/40 text-purple-200 font-semibold hover:bg-purple-500/30 transition">
+            Explore Governed AI Architecture →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+          <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 space-y-1">
+            <div class="font-semibold text-purple-300">1. Multi-Model Freedom</div>
+            <p class="text-slate-400 leading-relaxed">Route workloads dynamically across <strong>OpenAI / Azure Foundry</strong>, <strong>Anthropic Claude / AWS Bedrock</strong>, <strong>Google Gemini / Vertex</strong>, and self-hosted <strong>Llama / Mistral</strong> models with zero vendor lock-in.</p>
+          </div>
+          <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 space-y-1">
+            <div class="font-semibold text-emerald-300">2. Zero-PII &amp; ACL-Enforced RAG</div>
+            <p class="text-slate-400 leading-relaxed">Automatic PII/PHI prompt redaction before external inference, paired with Unity Catalog row/column permissions so copilots only surface authorized data.</p>
+          </div>
+          <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 space-y-1">
+            <div class="font-semibold text-amber-300">3. Hard Token FinOps Caps</div>
+            <p class="text-slate-400 leading-relaxed">Semantic caching, per-agent rate limits, and automated small-model routing prevent runaway agent loops and cut monthly token spend by up to 45%.</p>
+          </div>
+          <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 space-y-1">
+            <div class="font-semibold text-indigo-300">4. 14-Day Time-to-Market</div>
+            <p class="text-slate-400 leading-relaxed">Pre-certified EU AI Act, ISO 42001, and SOC2 audit trails eliminate 6-month InfoSec bottlenecks—moving AI prototypes into production in 2 weeks.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Architectural Thesis: Why Infrastructure-as-Data (I-A-D) Beats Infrastructure-as-Code (IaC) -->
+    <section class="bg-gradient-to-br from-slate-900 via-sky-950/25 to-slate-900 border border-sky-500/35 rounded-2xl p-6 md:p-8 space-y-4 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">Architectural Differentiator • Zero-Compute-Liability Control Plane</span>
+          <h3 class="text-lg md:text-xl font-bold text-white">
+            Why Clear Data Solutions Provisions via Infrastructure-as-Data (I-A-D) Instead of Legacy IaC
+          </h3>
+        </div>
+        <span class="text-xs px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 font-semibold shrink-0">
+          Dataverse &amp; Dynamics 365 Driven
+        </span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <div class="bg-slate-950/85 border border-purple-500/35 rounded-xl p-4 space-y-1.5">
+          <div class="font-bold text-purple-300">1. Microsoft Purview: The Gate Manager</div>
+          <p class="text-slate-300 leading-relaxed"><strong>Microsoft Purview</strong> acts as the central <em>Gate Manager</em> of <strong>GovernanceFirst™</strong>—enforcing sensitivity labels, DLP egress policies, and Unified Data Map lineage across Azure, Databricks, AWS, GCP, Snowflake, and Oracle before any share activates.</p>
+        </div>
+        <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-4 space-y-1.5">
+          <div class="font-bold text-sky-300">2. Declarative Data, Not Brittle Script Sprawl</div>
+          <p class="text-slate-300 leading-relaxed">Traditional IaC duplicates Terraform/Bicep state files per tenant. With <strong>I-A-D</strong>, entitlements, PII masks, isolation tiers, and spend caps live as governed Dataverse metadata records.</p>
+        </div>
+        <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-4 space-y-1.5">
+          <div class="font-bold text-emerald-300">3. Client-Owned Compute &amp; Zero-Copy Delta Sharing</div>
+          <p class="text-slate-300 leading-relaxed">Bind directly to your existing cloud workspace (BYOC) or authorize deployment inside your own subscription—eliminating shared trial cluster bottlenecks and surprise infrastructure markups.</p>
+        </div>
+        <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-4 space-y-1.5">
+          <div class="font-bold text-amber-300">4. Instant Governance &amp; 7-Year Audit Lineage</div>
+          <p class="text-slate-300 leading-relaxed">Revoking a recipient, updating a token cap, or converting a 14-day trial to production executes in milliseconds as an audited Dynamics 365 transaction—no CI/CD pipeline redeploys.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Page 1 -> Page 2 Continue Action Bar -->
+    <section class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
+      <div class="space-y-1.5 max-w-2xl">
+        <h4 class="text-lg font-bold text-white">Ready to evaluate products against your CBA, licensing, and governance criteria?</h4>
+        <p class="text-sm text-slate-300">
+          Continue to the interactive buyer workspace to model ROI, inspect licensing caps &amp; 30-60-90 day project plans, and filter solutions by your industry and role.
+        </p>
+      </div>
+      <button onclick="gatedNavigatePage(2, 'Page 1 Primary Continue Button')" class="shrink-0 px-6 py-3.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400 shadow-lg shadow-emerald-500/20 transition flex items-center gap-2">
+        <span>Continue...</span>
+        <span>→</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 2: GUIDED QUALIFICATION, INTERACTIVE ROI & DETAIL EVALUATION     -->
+  <!-- ===================================================================== -->
+  <main id="page2View" class="hidden max-w-6xl mx-auto px-6 py-8 space-y-8">
+    <!-- Top Back Bar & Auto-Save Draft Indicator -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <button onclick="navigateToPage(1)" class="text-xs px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 flex items-center gap-1.5">
+        <span>←</span>
+        <span>Back to Paradigm Overview</span>
+      </button>
+      <div class="flex flex-wrap items-center gap-2.5 text-xs">
+        <span id="draftSaveBadge" class="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-400">
+          Draft Auto-Save Ready
+        </span>
+        <button type="button" onclick="clearEvaluationDraft()" class="px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 hover:border-rose-400/50 hover:text-rose-200 transition">
+          Reset Draft
+        </button>
+      </div>
+    </div>
+
+    <!-- Guided Intent & Buyer Qualification Funnel -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl space-y-6">
+      <div>
+        <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Guided Intent &amp; Committee Qualification</span>
+        <h2 class="text-2xl font-bold mt-1">Configure your buying role, evaluation style &amp; business cohort</h2>
+      </div>
+
+      <!-- Step A: Buyer Role, Tech Comfort Profile & Attribution -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pb-5 border-b border-slate-800/80">
+        <div class="space-y-2">
+          <label class="block text-xs font-medium text-slate-400">A. Buying Committee Role</label>
+          <select id="buyerRoleSelect" onchange="onQualificationChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+            <option value="">All buying roles...</option>
+          </select>
+          <div id="roleSummaryBox" class="hidden text-xs text-slate-300 bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-medium text-slate-400">B. Preferred Evaluation Style</label>
+          <select id="comfortSelect" onchange="onQualificationChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+            <option value="">Default view...</option>
+          </select>
+          <div id="comfortGuidanceBox" class="hidden text-xs text-emerald-200 bg-emerald-950/30 border border-emerald-500/30 rounded-lg px-3 py-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-medium text-slate-400">C. How Did You Find Us?</label>
+          <select id="attributionSelect" onchange="onAttributionChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+            <option value="">Select channel / referral source...</option>
+          </select>
+          <input id="attributionDetailInput" onchange="onAttributionChange()" placeholder="Optional: Partner name, event, or peer..." class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-400" />
+        </div>
+      </div>
+
+      <!-- Step B: Industry -> Persona -> Business Problem -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">1. Your Industry</label>
+          <select id="industrySelect" onchange="onIndustryChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+            <option value="">Select an industry...</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">2. Your Title / Function</label>
+          <select id="titleSelect" onchange="onTitleChange()" disabled class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm disabled:opacity-40 focus:outline-none focus:border-emerald-400">
+            <option value="">Select title...</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">3. Problem to Solve</label>
+          <select id="problemSelect" onchange="onProblemChange()" disabled class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm disabled:opacity-40 focus:outline-none focus:border-emerald-400">
+            <option value="">Select business problem...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Step C (Final): Target Cloud & Workspace Delivery Selection -->
+      <div class="pt-5 border-t border-slate-800/80 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-1">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            4. Final Step — Target Cloud &amp; Workspace Delivery Environment
+          </label>
+          <span class="text-[11px] text-slate-400">Tailors Unity Catalog recipient binding, isolation tier &amp; sandbox provisioning</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+          <div class="md:col-span-2 space-y-2">
+            <select id="targetCloudSelect" onchange="onCloudChange()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+              <option value="">Select your target cloud / data platform...</option>
+            </select>
+            <div id="cloudDeliveryNote" class="hidden text-xs text-indigo-200 bg-indigo-950/35 border border-indigo-500/30 rounded-lg px-3 py-2"></div>
+          </div>
+          <div>
+            <input id="cloudRegionNotesInput" onchange="onCloudChange()" placeholder="Optional: Region / Isolation (e.g., East US 2 • Dedicated)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Stage 1: Persona & Workload Analysis Input Card -->
+    <section id="personaAdvisorSection" class="bg-gradient-to-br from-slate-900 via-indigo-950/20 to-slate-900 border border-indigo-500/40 rounded-2xl p-6 md:p-8 shadow-xl space-y-6">
+      <div>
+        <span class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">I-A-D Persona &amp; Workload Decision Engine</span>
+        <h2 class="text-xl md:text-2xl font-bold text-white mt-0.5">Configure Your Persona &amp; Workload Source</h2>
+        <p class="text-xs text-slate-300 mt-1">
+          Select your executive persona and either run with our pre-calibrated <strong>CDS Default File</strong> or upload your own dataset/cost schema. Click <strong>Analyze</strong> to profile your workload.
+        </p>
+      </div>
+
+      <form id="personaAdvisorForm" onsubmit="runPersonaAdvisor(event)" class="space-y-5 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1.5">1. Executive Persona *</label>
+            <select id="advisorPersonaSelect" name="persona_slug" required onchange="scheduleSaveEvaluationDraft()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-400">
+              <option value="ceo">Chief Executive Officer (CEO / President)</option>
+              <option value="budget-director">Budget Director / CFO / FP&amp;A</option>
+              <option value="procurement-officer">Procurement Officer / Vendor Management</option>
+              <option value="vp-data-architect">VP Data &amp; Analytics / Enterprise Architect</option>
+              <option value="infosec-compliance">CISO / InfoSec &amp; Compliance Officer</option>
+            </select>
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="block text-slate-300 font-semibold">2. Workload Data Source *</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 cursor-pointer hover:border-indigo-400 flex items-center gap-2">
+                <input type="radio" name="data_source_mode" value="default_file" checked onchange="onAdvisorSourceModeChange()" class="accent-indigo-400" />
+                <span class="text-slate-100 font-medium">Process with CDS Default File</span>
+              </label>
+              <label class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 cursor-pointer hover:border-indigo-400 flex items-center gap-2">
+                <input type="radio" name="data_source_mode" value="custom_upload" onchange="onAdvisorSourceModeChange()" class="accent-indigo-400" />
+                <span class="text-slate-100 font-medium">Upload Your Own File</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Upload Dialog Box (revealed when "Upload Your Own File" is selected) -->
+        <div id="advisorCustomUploadBox" class="hidden bg-slate-950/90 border border-indigo-500/35 rounded-xl p-4 space-y-2">
+          <label for="advisorFileInput" class="block text-slate-200 font-semibold">Upload Data Sample or Cost/Schema File (CSV / JSON) *</label>
+          <input id="advisorFileInput" name="file" type="file" accept=".csv,.json,.txt" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:bg-indigo-500/25 file:text-indigo-200 file:font-semibold" />
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div id="advisorAnalysisStatus" class="text-xs text-slate-400">
+            Ready to profile workload using Dataverse I-A-D persona weights.
+          </div>
+          <button type="submit" class="px-7 py-2.5 rounded-lg bg-indigo-500 text-white font-bold text-sm hover:bg-indigo-400 shadow-lg shadow-indigo-500/20 transition">
+            Analyze
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Interactive CBA & ROI Estimator Bar -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Interactive CBA &amp; Cost-Control Simulator</span>
+          <h3 class="text-base font-bold text-white">Adjust your scale multiplier to model live Net ROI &amp; Payback across products</h3>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <label for="scaleSlider" class="text-slate-400">Enterprise Scale Factor:</label>
+          <input id="scaleSlider" type="range" min="1" max="5" step="0.5" value="1" oninput="onScaleChange(this.value)" class="accent-emerald-400 cursor-pointer" />
+          <span id="scaleLabel" class="font-mono font-bold text-emerald-300 bg-slate-950 border border-slate-700 px-2.5 py-1 rounded">1.0x Baseline</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="resultsHeading" class="text-lg font-semibold text-slate-200">Published Marketplace Products (With Dimension Details)</h3>
+        <span id="cohortBadge" class="hidden text-xs px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300"></span>
+      </div>
+      <div id="productGrid" class="grid grid-cols-1 gap-6"></div>
+    </section>
+
+    <!-- CMS CTA Banner -->
+    <section id="ctaBannerSection" class="hidden bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h4 id="ctaBannerHeader" class="text-base font-bold text-white"></h4>
+        <div id="ctaBannerBody" class="text-xs text-slate-300"></div>
+      </div>
+      <button onclick="selectGuidedWalkthrough()" class="shrink-0 text-xs px-4 py-2.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400">
+        Enable Guided Walkthrough
+      </button>
+    </section>
+
+    <!-- Stage 2 (Bottom of Result Page): Recommended Best Solution & Comparison Plane -->
+    <section id="advisorBottomStage" class="hidden space-y-6 pt-4 border-t border-slate-800">
+      <!-- Action Banner at Bottom of Result Page -->
+      <div class="bg-gradient-to-r from-slate-900 via-emerald-950/30 to-slate-900 border border-emerald-500/40 rounded-2xl p-6 md:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+        <div class="space-y-1">
+          <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Workload Analysis Complete • Step 2 Decision Output</span>
+          <h3 class="text-lg md:text-xl font-bold text-white">Your Persona-Calibrated Architecture &amp; Comparison Matrix Is Ready</h3>
+          <p id="advisorDigestSummary" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+        <button type="button" onclick="revealAdvisorRecommendationPlane()" class="shrink-0 px-6 py-3.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400 shadow-lg shadow-emerald-500/20 transition">
+          Recommended Best Solution and Comparison →
+        </button>
+      </div>
+
+      <!-- Full-Width Expandable Recommendation, Explainability & Side-by-Side Comparison Plane -->
+      <div id="advisorResultsPanel" class="hidden space-y-6">
+        <!-- #1 Best Solution Winner Card -->
+        <div id="advisorWinnerCard" class="bg-slate-900 border-2 border-emerald-400/65 rounded-2xl p-6 md:p-8 space-y-4 shadow-2xl"></div>
+
+        <!-- How Your Result Was Produced (Explainability) -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-6 space-y-2.5">
+          <div class="text-xs font-bold text-amber-300 uppercase tracking-wider">How Your Result Was Produced (Dataverse I-A-D Scoring Audit)</div>
+          <ul id="advisorMethodologyList" class="list-disc pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed"></ul>
+        </div>
+
+        <!-- Side-by-Side Comparison Matrix of Qualifying Solutions -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-base font-bold text-white">How This Solution Compares to Other Qualifying Potential Solutions</h4>
+              <p class="text-xs text-slate-400 mt-0.5">Filtered strictly to architectures satisfying your persona weights and uploaded workload criteria.</p>
+            </div>
+            <span id="advisorFilteredCountBadge" class="text-xs text-indigo-300 font-mono px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30"></span>
+          </div>
+          <div id="advisorComparisonGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+          <div id="advisorExcludedNote" class="text-xs text-slate-400 pt-2 border-t border-slate-800/80"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+
+    const IS_UNBRANDED_MODE = (
+      window.location.pathname.startsWith('/white-label') ||
+      new URLSearchParams(window.location.search).get('mode') === 'unbranded'
+    );
+
+    function applyBrandModeOverrides() {
+      if (!IS_UNBRANDED_MODE) return;
+      document.title = 'Enterprise Data & Cloud Governance Marketplace';
+      document.getElementById('brandLogoMonogram').textContent = 'EDG';
+      document.getElementById('brandSiteTitle').textContent = 'Enterprise Data Governance Exchange';
+      document.getElementById('brandMethodologyBadge').textContent = 'Governed Edition';
+      document.getElementById('brandSiteSubtitle').textContent = 'Intent-Driven Discovery • Multi-Cloud Catalog & Control Plane';
+      document.getElementById('footerCopyright').textContent = '© 2026 Enterprise Data Governance Exchange • White-Label Edition';
+      const pLink = document.getElementById('partnerPortalLink');
+      if (pLink) pLink.classList.add('hidden');
+      const fpLink = document.getElementById('footerPartnerLink');
+      if (fpLink) fpLink.classList.add('hidden');
+      const aiSec = document.getElementById('servicesShowcaseSection');
+      if (aiSec) aiSec.innerHTML = sanitizeUnbrandedCopy(aiSec.innerHTML);
+    }
+
+    function sanitizeUnbrandedCopy(htmlOrText) {
+      if (!IS_UNBRANDED_MODE || !htmlOrText) return htmlOrText;
+      return htmlOrText
+        .replace(/Clear Data Solutions Marketplace/gi, 'Enterprise Data Exchange')
+        .replace(/Clear Data Solutions Inc\./gi, 'Enterprise Data Exchange')
+        .replace(/Clear Data Solutions'?/gi, 'Our Platform')
+        .replace(/ClearDataSolutionsInc\.net/gi, 'Enterprise Data Exchange')
+        .replace(/GovernanceFirst™/gi, 'Enterprise Governed')
+        .replace(/GovernanceFirst/gi, 'Enterprise Governed')
+        .replace(/\bCDS\b/g, 'Platform');
+    }
+
+    const SESSION_ID = (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+    const ATTRIBUTION_CTX = (() => {
+      try {
+        const saved = sessionStorage.getItem('cds_attribution_ctx');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      const sp = new URLSearchParams(window.location.search);
+      const ctx = {
+        referrer_url: (document.referrer || 'direct') + ' | ' + window.location.pathname,
+        utm_source: sp.get('utm_source') || null,
+        utm_medium: sp.get('utm_medium') || null,
+        utm_campaign: sp.get('utm_campaign') || null,
+        referral_source: null,
+        referral_detail: null,
+      };
+      // Infer initial referral_source from UTM or referrer if present
+      const refLower = ((ctx.utm_source || '') + ' ' + (document.referrer || '')).toLowerCase();
+      if (refLower.includes('azure') || refLower.includes('microsoft')) ctx.referral_source = 715000000;
+      else if (refLower.includes('databricks')) ctx.referral_source = 715000001;
+      else if (refLower.includes('linkedin')) ctx.referral_source = 715000002;
+      else if (refLower.includes('google') || refLower.includes('bing')) ctx.referral_source = 715000005;
+      try { sessionStorage.setItem('cds_attribution_ctx', JSON.stringify(ctx)); } catch (e) {}
+      return ctx;
+    })();
+
+    function saveAttributionCtx() {
+      try { sessionStorage.setItem('cds_attribution_ctx', JSON.stringify(ATTRIBUTION_CTX)); } catch (e) {}
+    }
+
+    function sendIntentSignal(extra = {}) {
+      return fetch('/v1/discover/signals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: SESSION_ID,
+          signal_type: extra.signal_type || 715000001,
+          industry_id: extra.industry_id || null,
+          persona_id: extra.persona_id || null,
+          problem_id: extra.problem_id || null,
+          buyer_role_id: extra.buyer_role_id || null,
+          comfort_profile_id: extra.comfort_profile_id || null,
+          product_id: extra.product_id || null,
+          referral_source: ATTRIBUTION_CTX.referral_source,
+          referral_detail: ATTRIBUTION_CTX.referral_detail,
+          referrer_url: ATTRIBUTION_CTX.referrer_url,
+          utm_source: ATTRIBUTION_CTX.utm_source,
+          utm_medium: ATTRIBUTION_CTX.utm_medium,
+          utm_campaign: ATTRIBUTION_CTX.utm_campaign,
+          target_cloud: getSelectedCloudCode(),
+          cloud_region_or_notes: getCloudRegionNotes(),
+          cta_source: extra.cta_source || null,
+          visitor_email: extra.visitor_email || VISITOR_PROFILE?.email || null,
+          visitor_company: extra.visitor_company || VISITOR_PROFILE?.company || null,
+          crm_lead_id: extra.crm_lead_id || VISITOR_PROFILE?.lead_id || null,
+        }),
+      }).catch(() => {});
+    }
+
+    let VISITOR_PROFILE = (() => {
+      try {
+        const raw = localStorage.getItem('cds_visitor_profile') || sessionStorage.getItem('cds_visitor_profile');
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    })();
+    let IAD_POLICY = { cta_gate: { enabled: true }, release_banner: { enabled: true } };
+    let PENDING_CTA_CALLBACK = null;
+    let PENDING_CTA_SOURCE = 'Continue Button';
+
+
+    async function refreshAdminPortalButton() {
+      const btn = document.getElementById('adminPortalNavBtn');
+      const lbl = document.getElementById('adminPortalBtnLabel');
+      if (!btn) return;
+      if (IS_UNBRANDED_MODE || !VISITOR_PROFILE?.email) {
+        btn.classList.add('hidden');
+        return;
+      }
+      try {
+        const res = await fetch(`/v1/discover/admin-context?email=${encodeURIComponent(VISITOR_PROFILE.email)}`);
+        if (!res.ok) {
+          btn.classList.add('hidden');
+          return;
+        }
+        const ctx = await res.json();
+        if (ctx.admin_enabled && ctx.is_admin) {
+          const baseStudio = ctx.studio_url || '/v1/discover/admin-portal';
+          const u = new URL(baseStudio, window.location.origin);
+          u.searchParams.set('email', VISITOR_PROFILE.email);
+          btn.href = u.toString();
+          if (lbl) lbl.textContent = `Admin Portal (${ctx.group_label})`;
+          btn.title = `Authenticated as ${ctx.group_label} (${VISITOR_PROFILE.email})`;
+          btn.classList.remove('hidden');
+        } else {
+          btn.classList.add('hidden');
+        }
+      } catch (e) {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function logoutVisitorProfile() {
+      VISITOR_PROFILE = null;
+      try {
+        localStorage.removeItem('cds_visitor_profile');
+        sessionStorage.removeItem('cds_visitor_profile');
+      } catch (e) {}
+      updateVisitorAuthUiState();
+    }
+
+    function updateVisitorAuthUiState() {
+      const btn = document.getElementById('myTrialsNavBtn');
+      const userBadge = document.getElementById('loggedInUserBadge');
+      const userDot = document.getElementById('loggedInStatusDot');
+      const userText = document.getElementById('loggedInUserText');
+      const logoutBtn = document.getElementById('logoutVisitorBtn');
+
+      if (VISITOR_PROFILE) {
+        const displayName = VISITOR_PROFILE.full_name || '';
+        const displayEmail = VISITOR_PROFILE.email || '';
+        const label = displayName && displayEmail ? `${displayName} (${displayEmail})` : (displayEmail || displayName);
+        if (userBadge && userDot && userText) {
+          userBadge.className = 'text-emerald-300 font-medium flex items-center gap-2';
+          userDot.className = 'h-2 w-2 rounded-full bg-emerald-400';
+          userText.textContent = `Logged in as: ${label}`;
+          if (logoutBtn) logoutBtn.classList.remove('hidden');
+        }
+        if (btn) {
+          btn.title = `Authenticated as ${label}`;
+          btn.className = 'text-xs px-3 py-1.5 rounded-md border border-sky-400/50 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 font-semibold transition flex items-center gap-1.5';
+          btn.innerHTML = '<span>✓</span><span>My Trials &amp; Results</span>';
+        }
+        refreshAdminPortalButton();
+      } else {
+        if (userBadge && userDot && userText) {
+          userBadge.className = 'text-slate-400 flex items-center gap-2';
+          userDot.className = 'h-2 w-2 rounded-full bg-slate-600';
+          userText.textContent = 'Logged in as: Guest (Not Verified)';
+          if (logoutBtn) logoutBtn.classList.add('hidden');
+        }
+        if (btn) {
+          btn.title = 'Authentication required to view provisioning results';
+          btn.className = 'text-xs px-3 py-1.5 rounded-md border border-slate-700 bg-slate-900/90 text-slate-400 hover:border-amber-400/50 hover:text-amber-200 font-medium transition flex items-center gap-1.5';
+          btn.innerHTML = '<span>🔒</span><span>My Trials &amp; Results</span>';
+        }
+        refreshAdminPortalButton();
+      }
+    }
+
+    function requireVisitorLogin(ctaSource, onAuthorized, customPrompt = null) {
+      sendIntentSignal({
+        signal_type: 715000004,
+        cta_source: ctaSource,
+        visitor_email: VISITOR_PROFILE?.email || null,
+        visitor_company: VISITOR_PROFILE?.company || null,
+        crm_lead_id: VISITOR_PROFILE?.lead_id || null,
+      });
+
+      if (VISITOR_PROFILE || (IAD_POLICY.cta_gate && IAD_POLICY.cta_gate.enabled === false)) {
+        onAuthorized();
+        return;
+      }
+      PENDING_CTA_SOURCE = ctaSource;
+      PENDING_CTA_CALLBACK = onAuthorized;
+
+      const defaultTitle = sanitizeUnbrandedCopy(IAD_POLICY.cta_gate?.modal_title || 'Verify Your Work Profile to Continue');
+      const defaultSub = sanitizeUnbrandedCopy(
+        IAD_POLICY.cta_gate?.modal_subtitle ||
+        'Unlock interactive CBA/ROI models, licensing caps, 30-60-90 day rollout blueprints, and sandbox specifications—persisted directly to your Dynamics 365 advisory profile.'
+      );
+
+      document.getElementById('ctaGateTitle').textContent = customPrompt?.title || defaultTitle;
+      document.getElementById('ctaGateSubtitle').textContent = customPrompt?.subtitle || defaultSub;
+      document.getElementById('ctaGateTriggerLabel').textContent = ctaSource;
+      document.getElementById('ctaGateModal').classList.remove('hidden');
+    }
+
+    function closeCtaGateModal() {
+      document.getElementById('ctaGateModal').classList.add('hidden');
+    }
+
+    function gatedNavigatePage(pageNum, ctaSource) {
+      requireVisitorLogin(ctaSource, () => navigateToPage(pageNum));
+    }
+
+    function gatedNavigateUrl(url, ctaSource) {
+      requireVisitorLogin(ctaSource, () => {
+        window.location.href = url;
+      });
+    }
+
+    async function submitCtaGate(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.session_id = SESSION_ID;
+      body.cta_source = PENDING_CTA_SOURCE;
+      body.referral_source = ATTRIBUTION_CTX.referral_source;
+      body.referrer_url = ATTRIBUTION_CTX.referrer_url;
+      body.utm_source = ATTRIBUTION_CTX.utm_source;
+      body.utm_medium = ATTRIBUTION_CTX.utm_medium;
+      body.utm_campaign = ATTRIBUTION_CTX.utm_campaign;
+
+      const res = await fetch('/v1/discover/cta-capture', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        alert('Could not verify profile. Please check server logs.');
+        return;
+      }
+      const data = await res.json();
+      VISITOR_PROFILE = {
+        ...data.profile,
+        visitor_token: data.visitor_token,
+        lead_id: data.lead_id,
+        contact_id: data.contact_id,
+      };
+      try {
+        localStorage.setItem('cds_visitor_profile', JSON.stringify(VISITOR_PROFILE));
+        sessionStorage.setItem('cds_visitor_profile', JSON.stringify(VISITOR_PROFILE));
+      } catch (err) {}
+      loadEvaluationDraft();
+
+      updateVisitorAuthUiState();
+      closeCtaGateModal();
+      e.target.reset();
+      if (typeof PENDING_CTA_CALLBACK === 'function') {
+        const cb = PENDING_CTA_CALLBACK;
+        PENDING_CTA_CALLBACK = null;
+        cb();
+      }
+    }
+
+    async function submitReleaseAlert(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.session_id = SESSION_ID;
+      body.full_name = VISITOR_PROFILE?.full_name || null;
+      body.company = VISITOR_PROFILE?.company || null;
+      body.referrer_url = ATTRIBUTION_CTX.referrer_url;
+      body.utm_source = ATTRIBUTION_CTX.utm_source;
+      body.utm_medium = ATTRIBUTION_CTX.utm_medium;
+      body.utm_campaign = ATTRIBUTION_CTX.utm_campaign;
+
+      const res = await fetch('/v1/discover/release-alert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        let errDetail = 'Could not register release alert.';
+        try {
+          const errJson = await res.json();
+          if (errJson?.detail) errDetail += '\n' + errJson.detail;
+        } catch (err) {}
+        alert(errDetail);
+        return;
+      }
+      const data = await res.json();
+      e.target.reset();
+      alert(data.message);
+    }
+
+    let ALL_DIMENSIONS = [];
+    let ACTIVE_DIM_CATEGORY = 'ALL';
+    let ROLES_BY_ID = {};
+    let COMFORT_BY_ID = {};
+    let CLOUD_BY_CODE = {};
+    let IS_GUIDED_MODE = false;
+    let SCALE_FACTOR = 1.0;
+    let CURRENT_PRODUCTS = [];
+    let ACTIVE_TAB_BY_SKU = {};
+
+    const DIM_ICONS = {
+      'shield': '🛡️',
+      'scale': '⚖️',
+      'trending-up': '📈',
+      'receipt': '💳',
+      'sliders': '🎛️',
+      'calendar': '🗓️',
+      'file-check': '📜',
+      'layers': '🧱',
+      'git-branch': '🔗',
+      'sparkles': '✨',
+      'database': '🗄️',
+      'archive': '📦',
+      'briefcase': '💼',
+      'server': '🖥️',
+      'users': '👥',
+      'network': '🌐',
+      'headphones': '🎧',
+      'brain': '🧠',
+    };
+
+    function navigateToPage(pageNum) {
+      const p1 = document.getElementById('page1View');
+      const p2 = document.getElementById('page2View');
+      const nav1 = document.getElementById('navStep1');
+      const nav2 = document.getElementById('navStep2');
+
+      if (pageNum === 2) {
+        p1.classList.add('hidden');
+        p2.classList.remove('hidden');
+        nav2.className = 'px-3.5 py-1 rounded-full font-semibold bg-emerald-500 text-slate-950 transition';
+        nav1.className = 'px-3.5 py-1 rounded-full font-medium text-slate-400 hover:text-white transition';
+        window.location.hash = 'discover';
+      } else {
+        p2.classList.add('hidden');
+        p1.classList.remove('hidden');
+        nav1.className = 'px-3.5 py-1 rounded-full font-semibold bg-emerald-500 text-slate-950 transition';
+        nav2.className = 'px-3.5 py-1 rounded-full font-medium text-slate-400 hover:text-white transition';
+        window.location.hash = 'overview';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function init() {
+      applyBrandModeOverrides();
+      updateVisitorAuthUiState();
+      const [cmsRes, rolesRes, comfortRes, indRes, attrRes, cloudRes, policyRes] = await Promise.all([
+        fetch('/v1/discover/storefront'),
+        fetch('/v1/discover/roles'),
+        fetch('/v1/discover/comfort-profiles'),
+        fetch('/v1/discover/industries'),
+        fetch('/v1/discover/attribution-sources'),
+        fetch('/v1/discover/cloud-targets'),
+        fetch('/v1/discover/iad-policy'),
+      ]);
+
+      IAD_POLICY = await policyRes.json();
+      if (IAD_POLICY.release_banner) {
+        if (IAD_POLICY.release_banner.enabled === false) {
+          document.getElementById('publicReleaseBanner').classList.add('hidden');
+        } else {
+          document.getElementById('relStatusBadge').textContent = sanitizeUnbrandedCopy(IAD_POLICY.release_banner.status_badge);
+          document.getElementById('relHeadline').textContent = sanitizeUnbrandedCopy(IAD_POLICY.release_banner.headline);
+          document.getElementById('relMessage').textContent = sanitizeUnbrandedCopy(IAD_POLICY.release_banner.message);
+        }
+      }
+      if (IAD_POLICY.cta_gate) {
+        document.getElementById('ctaGateEyebrow').textContent = sanitizeUnbrandedCopy(IAD_POLICY.cta_gate.modal_eyebrow);
+        document.getElementById('ctaGateTitle').textContent = sanitizeUnbrandedCopy(IAD_POLICY.cta_gate.modal_title);
+        document.getElementById('ctaGateSubtitle').textContent = sanitizeUnbrandedCopy(IAD_POLICY.cta_gate.modal_subtitle);
+      }
+      if (Array.isArray(IAD_POLICY.release_topics) && IAD_POLICY.release_topics.length) {
+        const topicSel = document.getElementById('releaseAlertTopicSelect');
+        if (topicSel) {
+          topicSel.innerHTML = IAD_POLICY.release_topics.map(t =>
+            `<option value="${t.full_label || t.label}">${t.label}</option>`
+          ).join('');
+        }
+      }
+
+      const cms = await cmsRes.json();
+      renderStorefrontCms(cms);
+
+      const roles = await rolesRes.json();
+      const roleSel = document.getElementById('buyerRoleSelect');
+      roles.forEach(r => {
+        ROLES_BY_ID[r.id] = r;
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = r.name;
+        roleSel.appendChild(opt);
+      });
+
+      const profiles = await comfortRes.json();
+      const comfortSel = document.getElementById('comfortSelect');
+      profiles.forEach(c => {
+        COMFORT_BY_ID[c.id] = c;
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        comfortSel.appendChild(opt);
+      });
+
+      const industries = await indRes.json();
+      const indSel = document.getElementById('industrySelect');
+      industries.forEach(i => {
+        const opt = document.createElement('option');
+        opt.value = i.id;
+        opt.textContent = i.name;
+        indSel.appendChild(opt);
+      });
+
+      const attrSources = await attrRes.json();
+      ['attributionSelect', 'calAttributionSelect'].forEach(selId => {
+        const el = document.getElementById(selId);
+        if (!el) return;
+        attrSources.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.code;
+          opt.textContent = s.label;
+          el.appendChild(opt);
+        });
+        if (ATTRIBUTION_CTX.referral_source) el.value = String(ATTRIBUTION_CTX.referral_source);
+      });
+
+      const cloudTargets = await cloudRes.json();
+      const cloudSel = document.getElementById('targetCloudSelect');
+      cloudTargets.forEach(c => {
+        CLOUD_BY_CODE[String(c.code)] = c;
+        const opt = document.createElement('option');
+        opt.value = c.code;
+        opt.textContent = c.label;
+        cloudSel.appendChild(opt);
+      });
+
+      // Record initial arrival & referral signal silently
+      sendIntentSignal({ signal_type: 715000000 });
+
+      await loadGatePicklists();
+      await loadAdvisorPersonas();
+      await loadAllPublished();
+      await loadEvaluationDraft();
+
+      if (window.location.hash === '#discover') {
+        navigateToPage(2);
+      }
+    }
+
+    function renderStorefrontCms(cms) {
+      if (!IS_UNBRANDED_MODE && cms.variables && cms.variables.brand_methodology_name) {
+        document.getElementById('brandMethodologyBadge').textContent = `${cms.variables.brand_methodology_name}™`;
+      }
+      if (cms.hero) {
+        document.getElementById('heroHeader').textContent = sanitizeUnbrandedCopy(cms.hero.header);
+        document.getElementById('heroBodyHtml').innerHTML = sanitizeUnbrandedCopy(cms.hero.body_html);
+      }
+      if (cms.paradigm_section_title) {
+        document.getElementById('paradigmSectionTitle').textContent = sanitizeUnbrandedCopy(cms.paradigm_section_title);
+      }
+      ALL_DIMENSIONS = (cms.dimensions || []).map(d => ({
+        ...d,
+        name: sanitizeUnbrandedCopy(d.name),
+        summary_html: sanitizeUnbrandedCopy(d.summary_html),
+        default_playbook_html: sanitizeUnbrandedCopy(d.default_playbook_html),
+      }));
+      renderDimensionsGrid();
+
+      if (cms.services_section) {
+        document.getElementById('servicesSectionHeader').textContent = sanitizeUnbrandedCopy(cms.services_section.header);
+        document.getElementById('servicesSectionSubtitle').textContent = sanitizeUnbrandedCopy(cms.services_section.subtitle);
+        const offerings = (cms.services_section.offerings || []).map(s => ({
+          ...s,
+          header: sanitizeUnbrandedCopy(s.header),
+          body_html: sanitizeUnbrandedCopy(s.body_html),
+        }));
+        renderServicesGrid(offerings);
+      }
+
+      if (cms.cta_banner) {
+        document.getElementById('ctaBannerHeader').textContent = sanitizeUnbrandedCopy(cms.cta_banner.header);
+        document.getElementById('ctaBannerBody').innerHTML = sanitizeUnbrandedCopy(cms.cta_banner.body_html);
+        document.getElementById('ctaBannerSection').classList.remove('hidden');
+      }
+    }
+
+    function renderServicesGrid(offerings) {
+      const grid = document.getElementById('servicesGrid');
+      if (!offerings.length) return;
+      grid.innerHTML = offerings.map(s => `
+        <article class="bg-slate-900/90 border border-slate-800 rounded-xl p-5 flex flex-col justify-between space-y-3 hover:border-indigo-400/50 transition">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-400/25 text-indigo-300">CDS Practice Area</span>
+              <span class="text-lg">${DIM_ICONS[s.icon_slug] || '⚡'}</span>
+            </div>
+            <h4 class="text-base font-bold text-white">${s.header}</h4>
+            <div class="text-xs text-slate-300 leading-relaxed">${s.body_html}</div>
+          </div>
+          <div class="pt-2 border-t border-slate-800/70 flex justify-end">
+            <button onclick="startServiceConsultation('${s.header.replace(/'/g, "\'")}')" class="text-[11px] font-semibold text-indigo-300 hover:text-emerald-300 transition">
+              Inquire About ${s.header.split('&')[0].trim()} →
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function startServiceConsultation(serviceName) {
+      requireVisitorLogin(`Service Inquiry: ${serviceName}`, () => {
+        _executeStartServiceConsultation(serviceName);
+      });
+    }
+
+    function _executeStartServiceConsultation(serviceName) {
+      navigateToPage(2);
+      const guided = Object.values(COMFORT_BY_ID).find(c => c.is_guided_mode);
+      if (guided) {
+        document.getElementById('comfortSelect').value = guided.id;
+        onQualificationChange();
+      }
+      const regionInput = document.getElementById('cloudRegionNotesInput');
+      if (regionInput && !regionInput.value) {
+        regionInput.value = `Service Inquiry: ${serviceName}`;
+      }
+      sendIntentSignal({ signal_type: 715000001 });
+    }
+
+    function filterDimensions(catCode) {
+      ACTIVE_DIM_CATEGORY = catCode;
+      document.querySelectorAll('.dim-cat-btn').forEach(btn => {
+        const active = btn.getAttribute('data-cat') === catCode;
+        btn.className = active
+          ? 'dim-cat-btn px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold'
+          : 'dim-cat-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white';
+      });
+      renderDimensionsGrid();
+    }
+
+    function renderDimensionsGrid() {
+      const grid = document.getElementById('dimensionsGrid');
+      const items = ACTIVE_DIM_CATEGORY === 'ALL'
+        ? ALL_DIMENSIONS
+        : ALL_DIMENSIONS.filter(d => String(d.category_code) === String(ACTIVE_DIM_CATEGORY));
+
+      grid.innerHTML = items.map(d => `
+        <article class="bg-slate-900/95 border border-slate-800 rounded-xl p-5 flex flex-col justify-between space-y-3 hover:border-emerald-500/45 transition">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-emerald-300">${d.category_label}</span>
+              <span class="text-lg">${DIM_ICONS[d.icon_slug] || '✨'}</span>
+            </div>
+            <h4 class="text-base font-bold text-white">${d.name}</h4>
+            <div class="text-xs text-slate-300 leading-relaxed">${d.summary_html}</div>
+          </div>
+          ${d.default_playbook_html ? `
+            <details class="bg-slate-950/80 border border-slate-800/90 rounded-lg px-3 py-2 text-[11px] text-slate-400">
+              <summary class="cursor-pointer font-semibold text-slate-300 hover:text-emerald-300">Standard Paradigm Playbook</summary>
+              <div class="mt-1.5 leading-relaxed">${d.default_playbook_html}</div>
+            </details>
+          ` : ''}
+        </article>
+      `).join('');
+    }
+
+
+
+    let DRAFT_SAVE_TIMER = null;
+    let IS_RESTORING_DRAFT = false;
+    let LAST_ADVISOR_RESULT = null;
+
+    function getDraftStorageKey() {
+      const email = (VISITOR_PROFILE?.email || 'guest').trim().toLowerCase();
+      return `cds_eval_draft_v1:${email}`;
+    }
+
+    function collectCurrentDraftState() {
+      return {
+        buyer_role_id: document.getElementById('buyerRoleSelect')?.value || '',
+        comfort_profile_id: document.getElementById('comfortSelect')?.value || '',
+        attribution_source: document.getElementById('attributionSelect')?.value || '',
+        attribution_detail: document.getElementById('attributionDetailInput')?.value || '',
+        industry_id: document.getElementById('industrySelect')?.value || '',
+        persona_id: document.getElementById('titleSelect')?.value || '',
+        problem_id: document.getElementById('problemSelect')?.value || '',
+        target_cloud: document.getElementById('targetCloudSelect')?.value || '',
+        cloud_region_notes: document.getElementById('cloudRegionNotesInput')?.value || '',
+        scale_factor: SCALE_FACTOR,
+        advisor_persona_slug: document.getElementById('advisorPersonaSelect')?.value || 'ceo',
+        advisor_source_mode: document.querySelector('input[name="data_source_mode"]:checked')?.value || 'default_file',
+        last_advisor_result: LAST_ADVISOR_RESULT,
+        saved_at_iso: new Date().toISOString(),
+      };
+    }
+
+    function scheduleSaveEvaluationDraft() {
+      if (IS_RESTORING_DRAFT) return;
+      const state = collectCurrentDraftState();
+      try {
+        localStorage.setItem(getDraftStorageKey(), JSON.stringify(state));
+      } catch (e) {}
+
+      const badge = document.getElementById('draftSaveBadge');
+      if (badge) {
+        badge.className = 'px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-medium';
+        badge.textContent = VISITOR_PROFILE?.email
+          ? `✓ Draft Saved (${VISITOR_PROFILE.email})`
+          : '✓ Draft Saved Locally';
+      }
+
+      if (VISITOR_PROFILE?.email) {
+        clearTimeout(DRAFT_SAVE_TIMER);
+        DRAFT_SAVE_TIMER = setTimeout(() => {
+          fetch('/v1/discover/draft', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ visitor_email: VISITOR_PROFILE.email, draft_json: state }),
+          }).catch(() => {});
+        }, 600);
+      }
+    }
+
+    async function loadEvaluationDraft() {
+      let draft = null;
+      try {
+        const raw = localStorage.getItem(getDraftStorageKey());
+        if (raw) draft = JSON.parse(raw);
+      } catch (e) {}
+
+      if (VISITOR_PROFILE?.email) {
+        try {
+          const res = await fetch(`/v1/discover/draft?email=${encodeURIComponent(VISITOR_PROFILE.email)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.found && data.draft) {
+              draft = data.draft;
+              try { localStorage.setItem(getDraftStorageKey(), JSON.stringify(draft)); } catch (e) {}
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!draft) return;
+
+      IS_RESTORING_DRAFT = true;
+      try {
+        if (draft.buyer_role_id) document.getElementById('buyerRoleSelect').value = draft.buyer_role_id;
+        if (draft.comfort_profile_id) document.getElementById('comfortSelect').value = draft.comfort_profile_id;
+        if (draft.attribution_source) document.getElementById('attributionSelect').value = draft.attribution_source;
+        if (draft.attribution_detail) document.getElementById('attributionDetailInput').value = draft.attribution_detail;
+        if (draft.target_cloud) {
+          document.getElementById('targetCloudSelect').value = draft.target_cloud;
+          const noteBox = document.getElementById('cloudDeliveryNote');
+          if (CLOUD_BY_CODE[draft.target_cloud] && noteBox) {
+            noteBox.innerHTML = `<strong>Delivery Architecture:</strong> ${CLOUD_BY_CODE[draft.target_cloud].delivery_note}`;
+            noteBox.classList.remove('hidden');
+          }
+        }
+        if (draft.cloud_region_notes) document.getElementById('cloudRegionNotesInput').value = draft.cloud_region_notes;
+        if (draft.scale_factor) {
+          SCALE_FACTOR = parseFloat(draft.scale_factor) || 1.0;
+          const slider = document.getElementById('scaleSlider');
+          if (slider) slider.value = String(SCALE_FACTOR);
+          const lbl = document.getElementById('scaleLabel');
+          if (lbl) lbl.textContent = `${SCALE_FACTOR.toFixed(1)}x Scale`;
+        }
+        if (draft.advisor_persona_slug) {
+          const advSel = document.getElementById('advisorPersonaSelect');
+          if (advSel) advSel.value = draft.advisor_persona_slug;
+        }
+        if (draft.advisor_source_mode) {
+          const radio = document.querySelector(`input[name="data_source_mode"][value="${draft.advisor_source_mode}"]`);
+          if (radio) {
+            radio.checked = true;
+            onAdvisorSourceModeChange();
+          }
+        }
+
+        // Restore cascading Industry -> Title -> Problem selections
+        if (draft.industry_id) {
+          document.getElementById('industrySelect').value = draft.industry_id;
+          await onIndustryChange();
+          if (draft.persona_id) {
+            document.getElementById('titleSelect').value = draft.persona_id;
+            await onTitleChange();
+            if (draft.problem_id) {
+              document.getElementById('problemSelect').value = draft.problem_id;
+              await onProblemChange();
+            }
+          }
+        }
+
+        await onQualificationChange();
+
+        if (draft.last_advisor_result && draft.last_advisor_result.best_solution) {
+          renderAdvisorEvaluationOutput(draft.last_advisor_result, false);
+        }
+
+        const badge = document.getElementById('draftSaveBadge');
+        if (badge) {
+          badge.className = 'px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-200 font-medium';
+          badge.textContent = '✓ Restored Saved Draft';
+        }
+      } finally {
+        IS_RESTORING_DRAFT = false;
+      }
+    }
+
+    async function clearEvaluationDraft() {
+      try { localStorage.removeItem(getDraftStorageKey()); } catch (e) {}
+      LAST_ADVISOR_RESULT = null;
+      if (VISITOR_PROFILE?.email) {
+        fetch(`/v1/discover/draft?email=${encodeURIComponent(VISITOR_PROFILE.email)}`, { method: 'DELETE' }).catch(() => {});
+      }
+      document.getElementById('buyerRoleSelect').value = '';
+      document.getElementById('comfortSelect').value = '';
+      document.getElementById('attributionSelect').value = '';
+      document.getElementById('attributionDetailInput').value = '';
+      document.getElementById('industrySelect').value = '';
+      await onIndustryChange();
+      document.getElementById('targetCloudSelect').value = '';
+      document.getElementById('cloudRegionNotesInput').value = '';
+      document.getElementById('cloudDeliveryNote').classList.add('hidden');
+      SCALE_FACTOR = 1.0;
+      document.getElementById('scaleSlider').value = '1';
+      document.getElementById('scaleLabel').textContent = '1.0x Baseline';
+      document.getElementById('advisorBottomStage').classList.add('hidden');
+      document.getElementById('advisorResultsPanel').classList.add('hidden');
+      await onQualificationChange();
+
+      const badge = document.getElementById('draftSaveBadge');
+      if (badge) {
+        badge.className = 'px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-400';
+        badge.textContent = 'Draft Reset';
+      }
+    }
+
+    function onAdvisorSourceModeChange() {
+      const mode = document.querySelector('input[name="data_source_mode"]:checked')?.value || 'default_file';
+      const uploadBox = document.getElementById('advisorCustomUploadBox');
+      const fileInput = document.getElementById('advisorFileInput');
+      if (mode === 'custom_upload') {
+        uploadBox.classList.remove('hidden');
+        fileInput.required = true;
+      } else {
+        uploadBox.classList.add('hidden');
+        fileInput.required = false;
+      }
+      scheduleSaveEvaluationDraft();
+    }
+
+    function revealAdvisorRecommendationPlane() {
+      const panel = document.getElementById('advisorResultsPanel');
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+
+    let GATE_ROLES_LIST = [];
+    let GATE_GOALS_LIST = [];
+
+    function renderSelectWithAddNew(selectEl, items, addLabel, preferredVal = '') {
+      if (!selectEl) return;
+      const current = preferredVal || selectEl.value;
+      const opts = items.map(it => `<option value="${it.label.replace(/"/g, '&quot;')}">${it.label}</option>`);
+      if (current && current !== '__ADD_NEW__' && !items.some(it => it.label === current)) {
+        opts.unshift(`<option value="${current.replace(/"/g, '&quot;')}">${current}</option>`);
+      }
+      opts.push(`<option value="__ADD_NEW__">${addLabel}</option>`);
+      selectEl.innerHTML = opts.join('');
+      if (current && current !== '__ADD_NEW__') {
+        selectEl.value = current;
+      }
+    }
+
+    async function loadGatePicklists() {
+      try {
+        const res = await fetch('/v1/discover/gate-picklists');
+        if (!res.ok) return;
+        const data = await res.json();
+        GATE_ROLES_LIST = data.roles || [];
+        GATE_GOALS_LIST = data.goals || [];
+        renderSelectWithAddNew(document.getElementById('gateRoleSelect'), GATE_ROLES_LIST, '+ Add New Title / Role...', 'VP Data & Analytics / Architect');
+        renderSelectWithAddNew(document.getElementById('provJobTitle'), GATE_ROLES_LIST, '+ Add New Title / Role...', VISITOR_PROFILE?.job_title || 'VP Data & Analytics / Architect');
+        renderSelectWithAddNew(document.getElementById('gateGoalSelect'), GATE_GOALS_LIST, '+ Add New Primary Interest / Goal...', 'Cost-Benefit Analysis (CBA) & Build-vs-Buy');
+      } catch (e) {}
+    }
+
+    function onGatePicklistSelectChange(selectEl, domain) {
+      if (selectEl.value === '__ADD_NEW__') {
+        promptAddGatePicklistItem(domain, selectEl.id);
+      }
+    }
+
+    async function promptAddGatePicklistItem(domain, selectId) {
+      const promptLabel = domain === 'gate_roles' ? 'Enter new Title / Role:' : 'Enter new Primary Interest / Goal:';
+      const customVal = prompt(promptLabel);
+      const selectEl = document.getElementById(selectId);
+      if (!customVal || !customVal.trim()) {
+        if (selectEl && selectEl.value === '__ADD_NEW__') selectEl.selectedIndex = 0;
+        return;
+      }
+      const clean = customVal.trim();
+      const res = await fetch('/v1/discover/gate-picklists', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain, label: clean }),
+      });
+      if (!res.ok) {
+        alert('Could not save new picklist item.');
+        return;
+      }
+      await loadGatePicklists();
+      if (selectEl) selectEl.value = clean;
+    }
+
+    async function loadAdvisorPersonas() {
+      try {
+        const res = await fetch('/v1/advisor/config');
+        if (!res.ok) return;
+        const cfg = await res.json();
+        const sel = document.getElementById('advisorPersonaSelect');
+        if (sel && Array.isArray(cfg.personas) && cfg.personas.length) {
+          sel.innerHTML = cfg.personas.map(p => `<option value="${p.slug}">${p.label}</option>`).join('');
+        }
+      } catch (e) {}
+    }
+
+    async function runPersonaAdvisor(e) {
+      e.preventDefault();
+      const mode = document.querySelector('input[name="data_source_mode"]:checked')?.value || 'default_file';
+      const fileInput = document.getElementById('advisorFileInput');
+      if (mode === 'custom_upload' && !fileInput.files.length) {
+        alert('Please select a CSV or JSON file to upload, or choose "Process with CDS Default File".');
+        return;
+      }
+
+      const statusEl = document.getElementById('advisorAnalysisStatus');
+      statusEl.textContent = 'Analyzing workload & persona criteria against Dataverse I-A-D weights...';
+
+      const fd = new FormData();
+      fd.append('persona_slug', document.getElementById('advisorPersonaSelect').value);
+      fd.append('data_source_mode', mode);
+      fd.append('target_cloud', getSelectedCloudLabel());
+      if (VISITOR_PROFILE?.email) fd.append('visitor_email', VISITOR_PROFILE.email);
+      if (VISITOR_PROFILE?.company) fd.append('visitor_company', VISITOR_PROFILE.company);
+      if (mode === 'custom_upload' && fileInput.files.length) {
+        fd.append('file', fileInput.files[0]);
+      }
+
+      const res = await fetch('/v1/advisor/evaluate', { method: 'POST', body: fd });
+      if (!res.ok) {
+        alert('Could not analyze file: ' + (await res.text()));
+        return;
+      }
+      const data = await res.json();
+      renderAdvisorEvaluationOutput(data, true);
+    }
+
+    function renderAdvisorEvaluationOutput(data, shouldScrollAndSave = true) {
+      const best = data?.best_solution;
+      if (!best) return;
+      LAST_ADVISOR_RESULT = data;
+
+      document.getElementById('advisorWinnerCard').innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+              <span>★ #1 Best Solution Selected • Fit Score ${best.match_score}/100</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">${best.name}</h3>
+            <p class="text-xs text-slate-300">${best.fit_condition}</p>
+            <div class="flex flex-wrap gap-2 pt-1 text-[11px]">
+              <span class="px-2.5 py-1 rounded bg-amber-500/15 border border-amber-400/30 text-amber-200 font-semibold">${best.net_roi_multiple} Net ROI • ${best.payback_months}-Mo Payback</span>
+              <span class="px-2.5 py-1 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200 font-semibold">${fmtUsd(best.base_annual_usd)}/yr • ${best.deployment_days} Days to Prod</span>
+              <span class="px-2.5 py-1 rounded bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 font-semibold">Client-Funded BYOC ($0 CDS Compute)</span>
+            </div>
+          </div>
+          <div class="shrink-0">
+            <button type="button" onclick="requestAccess('${best.sku}', '${best.name.replace(/'/g, "\'")}')" class="px-5 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400 shadow-lg shadow-emerald-500/20 transition">
+              Provision Best Solution Trial →
+            </button>
+          </div>
+        </div>
+        <ul class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 text-[11px] text-slate-300">
+          ${(best.highlights || []).map(h => `<li class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">✓ ${h}</li>`).join('')}
+        </ul>
+      `;
+
+      document.getElementById('advisorMethodologyList').innerHTML = (data.methodology_explanation || [])
+        .map(line => `<li>${line}</li>`)
+        .join('');
+
+      document.getElementById('advisorFilteredCountBadge').textContent =
+        `${data.qualifying_solutions.length} Qualifying Solution(s) Shown`;
+
+      document.getElementById('advisorComparisonGrid').innerHTML = (data.qualifying_solutions || []).map((sol, idx) => `
+        <article class="bg-slate-950 border ${idx === 0 ? 'border-emerald-400/60' : 'border-slate-800'} rounded-xl p-4 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase ${idx === 0 ? 'text-emerald-300' : 'text-slate-400'}">
+              ${idx === 0 ? '★ #1 Best Match' : `Alternative #${idx + 1}`}
+            </span>
+            <span class="font-mono font-bold text-sky-300">${sol.match_score}/100</span>
+          </div>
+          <div class="font-bold text-white text-sm">${sol.name}</div>
+          <div class="text-[11px] text-slate-400">${sol.category}</div>
+          <div class="grid grid-cols-2 gap-1.5 pt-1 text-[11px]">
+            <div class="bg-slate-900 rounded p-2">
+              <div class="text-slate-500">Annual Tier</div>
+              <div class="font-bold text-slate-200">${fmtUsd(sol.base_annual_usd)}/yr</div>
+            </div>
+            <div class="bg-slate-900 rounded p-2">
+              <div class="text-slate-500">Net ROI / Payback</div>
+              <div class="font-bold text-amber-300">${sol.net_roi_multiple} • ${sol.payback_months}m</div>
+            </div>
+            <div class="bg-slate-900 rounded p-2">
+              <div class="text-slate-500">Rollout Speed</div>
+              <div class="font-bold text-emerald-300">${sol.deployment_days} Days</div>
+            </div>
+            <div class="bg-slate-900 rounded p-2">
+              <div class="text-slate-500">Governance Score</div>
+              <div class="font-bold text-indigo-300">${sol.scores.governance_trust}/100</div>
+            </div>
+          </div>
+          <div class="pt-2">
+            <button type="button" onclick="requestAccess('${sol.sku}', '${sol.name.replace(/'/g, "\'")}')" class="w-full py-2 rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:border-emerald-400 text-[11px] font-semibold transition">
+              Select &amp; Provision ${sol.sku} →
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      const excl = data.excluded_solutions || [];
+      document.getElementById('advisorExcludedNote').textContent = excl.length
+        ? 'Filtered out (did not satisfy selection criteria): ' + excl.map(x => `${x.name} (${x.reason})`).join(' | ')
+        : 'All candidate architectures satisfied your current file scale criteria.';
+
+      const fp = data.file_profile || {};
+      statusEl.innerHTML = `<span class="text-emerald-300 font-semibold">✓ Analysis Complete:</span> Profiled <strong>${fp.filename || 'CDS Default File'}</strong> (${(fp.effective_workload_rows || 0).toLocaleString('en-US')} rows, ${fp.column_count || 0} columns) for <strong>${data.persona?.label || ''}</strong>.`;
+      document.getElementById('advisorDigestSummary').innerHTML =
+        `Evaluated <strong>${fp.filename || 'CDS Default File'}</strong> under <strong>${data.persona?.label || ''}</strong> criteria — ` +
+        `<strong>${best.name}</strong> achieved the highest fit score (<strong>${best.match_score}/100</strong>). Click the button to inspect the full recommendation and side-by-side comparison.`;
+
+      const bottomStage = document.getElementById('advisorBottomStage');
+      bottomStage.classList.remove('hidden');
+      if (shouldScrollAndSave) {
+        document.getElementById('advisorResultsPanel').classList.add('hidden');
+        bottomStage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        scheduleSaveEvaluationDraft();
+      }
+    }
+
+    function selectGuidedWalkthrough() {
+      const guided = Object.values(COMFORT_BY_ID).find(c => c.is_guided_mode);
+      if (guided) {
+        document.getElementById('comfortSelect').value = guided.id;
+        onQualificationChange();
+        document.getElementById('buyerRoleSelect').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function onScaleChange(val) {
+      SCALE_FACTOR = parseFloat(val) || 1.0;
+      document.getElementById('scaleLabel').textContent = `${SCALE_FACTOR.toFixed(1)}x Scale`;
+      renderProducts(CURRENT_PRODUCTS);
+      scheduleSaveEvaluationDraft();
+    }
+
+    async function onQualificationChange() {
+      const roleId = document.getElementById('buyerRoleSelect').value;
+      const comfortId = document.getElementById('comfortSelect').value;
+
+      const roleBox = document.getElementById('roleSummaryBox');
+      if (roleId && ROLES_BY_ID[roleId]) {
+        roleBox.innerHTML = ROLES_BY_ID[roleId].summary_html;
+        roleBox.classList.remove('hidden');
+      } else {
+        roleBox.classList.add('hidden');
+      }
+
+      const comfortBox = document.getElementById('comfortGuidanceBox');
+      if (comfortId && COMFORT_BY_ID[comfortId]) {
+        comfortBox.innerHTML = COMFORT_BY_ID[comfortId].guidance_html;
+        comfortBox.classList.remove('hidden');
+        IS_GUIDED_MODE = Boolean(COMFORT_BY_ID[comfortId].is_guided_mode);
+      } else {
+        comfortBox.classList.add('hidden');
+        IS_GUIDED_MODE = false;
+      }
+
+      if (document.getElementById('problemSelect').value) {
+        await onProblemChange();
+      } else {
+        renderProducts(CURRENT_PRODUCTS);
+      }
+      scheduleSaveEvaluationDraft();
+    }
+
+    async function loadAllPublished() {
+      const res = await fetch('/v1/discover/catalog');
+      CURRENT_PRODUCTS = await res.json();
+      renderProducts(CURRENT_PRODUCTS);
+    }
+
+    async function onIndustryChange() {
+      const industryId = document.getElementById('industrySelect').value;
+      const titleSel = document.getElementById('titleSelect');
+      const probSel = document.getElementById('problemSelect');
+      titleSel.innerHTML = '<option value="">Select title...</option>';
+      probSel.innerHTML = '<option value="">Select business problem...</option>';
+      probSel.disabled = true;
+
+      if (!industryId) {
+        titleSel.disabled = true;
+        return loadAllPublished();
+      }
+      const res = await fetch(`/v1/discover/titles?industry_id=${industryId}`);
+      const data = await res.json();
+      data.titles.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = t.name;
+        titleSel.appendChild(opt);
+      });
+      titleSel.disabled = false;
+    }
+
+    async function onTitleChange() {
+      const industryId = document.getElementById('industrySelect').value;
+      const personaId = document.getElementById('titleSelect').value;
+      const probSel = document.getElementById('problemSelect');
+      probSel.innerHTML = '<option value="">Select business problem...</option>';
+      if (!personaId) {
+        probSel.disabled = true;
+        return;
+      }
+      const res = await fetch(`/v1/discover/problems?industry_id=${industryId}&persona_id=${personaId}`);
+      const data = await res.json();
+      data.problems.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        probSel.appendChild(opt);
+      });
+      probSel.disabled = false;
+    }
+
+    async function onProblemChange() {
+      const industryId = document.getElementById('industrySelect').value;
+      const personaId = document.getElementById('titleSelect').value;
+      const problemId = document.getElementById('problemSelect').value;
+      const roleId = document.getElementById('buyerRoleSelect').value;
+      const comfortId = document.getElementById('comfortSelect').value;
+      if (!problemId) return;
+
+      const params = new URLSearchParams({
+        industry_id: industryId,
+        persona_id: personaId,
+        problem_id: problemId,
+      });
+      if (roleId) params.set('buyer_role_id', roleId);
+      if (comfortId) params.set('comfort_profile_id', comfortId);
+
+      const res = await fetch(`/v1/discover/products?${params.toString()}`);
+      const data = await res.json();
+      document.getElementById('resultsHeading').textContent = 'Recommended for Your Cohort';
+      const badge = document.getElementById('cohortBadge');
+      badge.textContent = `${data.suggested_products.length} Governed Match(es)`;
+      badge.classList.remove('hidden');
+      CURRENT_PRODUCTS = data.suggested_products;
+      renderProducts(CURRENT_PRODUCTS);
+
+      sendIntentSignal({
+        signal_type: 715000001,
+        industry_id: industryId,
+        persona_id: personaId,
+        problem_id: problemId,
+        buyer_role_id: roleId || null,
+        comfort_profile_id: comfortId || null,
+      });
+    }
+
+    function setCardTab(sku, tabKey) {
+      ACTIVE_TAB_BY_SKU[sku] = tabKey;
+      renderProducts(CURRENT_PRODUCTS);
+    }
+
+    function fmtUsd(n) {
+      return '$' + Math.round(n).toLocaleString('en-US');
+    }
+
+    function renderDimensionTabBody(p, tabKey) {
+      const specs = p.dimension_specs || {};
+      const items = specs[tabKey] || [];
+      if (!items.length) {
+        return `<pre class="whitespace-pre-wrap font-sans text-xs text-slate-400 leading-relaxed">${p.tooltip_detail}</pre>`;
+      }
+      const d = items[0];
+      const meta = d.metadata || {};
+
+      if (tabKey === 'roi-realization' && meta.annual_subscription_usd) {
+        const sub = meta.annual_subscription_usd * (1 + (SCALE_FACTOR - 1) * 0.45);
+        const benefit = (meta.avoided_build_annual_usd + meta.operational_savings_annual_usd) * SCALE_FACTOR;
+        const net = benefit - sub;
+        const roiMultiple = (benefit / sub).toFixed(1);
+        const paybackMo = Math.max(1.2, (sub / (benefit / 12))).toFixed(1);
+        return `
+          <div class="space-y-3">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
+                <div class="text-[10px] uppercase text-slate-400">Projected Net Benefit/Yr</div>
+                <div class="text-sm font-bold text-emerald-300">${fmtUsd(net)}</div>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
+                <div class="text-[10px] uppercase text-slate-400">Net ROI Multiple</div>
+                <div class="text-sm font-bold text-amber-300">${roiMultiple}x</div>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
+                <div class="text-[10px] uppercase text-slate-400">Est. Payback</div>
+                <div class="text-sm font-bold text-white">${paybackMo} mos</div>
+              </div>
+            </div>
+            <div class="text-xs text-slate-300 leading-relaxed">${d.body_html}</div>
+
+            <!-- Trust & Responsibility Benchmark Disclaimer -->
+            <div class="bg-slate-900/95 border border-amber-500/30 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex items-start gap-2.5">
+                <span class="text-base mt-0.5">🛡️</span>
+                <div class="text-[11px] text-slate-300 leading-relaxed space-y-1">
+                  <div class="font-semibold text-amber-300">Transparency &amp; Governance Responsibility Notice</div>
+                  <p>
+                    Figures above use <strong>verified industry market benchmarks</strong>. Need CFO-grade precision calibrated to your actual ingestion volume, table sprawl, and SLA penalties?
+                  </p>
+                  <p class="text-slate-400">
+                    Under our <strong>GovernanceFirst™ Least-Privilege Pledge</strong>, we request temporary, <strong>read-only metadata &amp; system-table access</strong>—never raw business records or PII—and revoke credentials automatically upon report delivery.
+                  </p>
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button onclick="openCalibrationModal('${p.sku}', '${p.name.replace(/'/g, "\'")}')" class="text-[11px] px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold hover:bg-amber-500/30 transition">
+                  Calibrate Precision CBA with Read-Only Env Scan →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tabKey === 'project-planning' && Array.isArray(meta.phases)) {
+        return `
+          <div class="space-y-2.5">
+            <div class="space-y-1.5">
+              ${meta.phases.map(ph => `
+                <div class="flex items-start justify-between gap-3 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs">
+                  <div>
+                    <span class="font-mono font-semibold text-emerald-300">${ph.window}:</span>
+                    <span class="text-slate-200 ml-1">${ph.milestone}</span>
+                  </div>
+                  <span class="text-[11px] text-slate-400 shrink-0">${ph.owner}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="text-xs text-slate-400">${d.body_html}</div>
+          </div>
+        `;
+      }
+
+      return `<div class="text-xs text-slate-300 leading-relaxed space-y-1.5">${d.body_html}</div>`;
+    }
+
+    function renderProducts(items) {
+      const grid = document.getElementById('productGrid');
+      if (!items.length) {
+        grid.innerHTML = '<div class="text-center py-12 text-slate-400 border border-dashed border-slate-800 rounded-xl">No published products mapped yet. Click <strong>+ Publish Product</strong> to add one.</div>';
+        return;
+      }
+
+      const TABS = [
+        { key: 'roi-realization', label: 'CBA & ROI' },
+        { key: 'licensing-fees', label: 'Licensing & Cost Control' },
+        { key: 'project-planning', label: 'Project Plan' },
+        { key: 'data-governance', label: 'Data Governance' },
+      ];
+
+      grid.innerHTML = items.map(p => {
+        const specs = p.dimension_specs || {};
+        const activeTab = ACTIVE_TAB_BY_SKU[p.sku] || 'roi-realization';
+        const roiBadge = specs['roi-realization']?.[0]?.metric_badge;
+        const feeBadge = specs['licensing-fees']?.[0]?.metric_badge;
+        const govBadge = specs['data-governance']?.[0]?.metric_badge;
+
+        return `
+          <article class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5 hover:border-emerald-500/50 transition">
+            <!-- Header Row -->
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                <img src="${p.logo_url || 'https://api.dicebear.com/9.x/shapes/svg?seed=' + p.sku}" alt="${p.name}" class="h-12 w-12 rounded-xl bg-slate-950 border border-slate-800 p-1.5 object-contain" />
+                <div>
+                  <span class="text-[11px] font-mono text-emerald-400">${p.sku} • v${p.version}</span>
+                  <h4 class="text-lg font-bold text-white">${p.name}</h4>
+                  <p class="text-xs text-slate-300 mt-0.5">${p.tooltip_summary}</p>
+                </div>
+              </div>
+
+              <!-- Key Dimension Badges -->
+              <div class="flex flex-wrap gap-2">
+                ${roiBadge ? `<span class="text-xs px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-400/30 text-amber-200 font-semibold">${roiBadge}</span>` : ''}
+                ${feeBadge ? `<span class="text-xs px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 font-semibold">${feeBadge}</span>` : ''}
+                ${govBadge ? `<span class="text-xs px-2.5 py-1 rounded-md bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 font-semibold">${govBadge}</span>` : ''}
+              </div>
+            </div>
+
+            ${p.tailored_hook ? `<div class="text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 rounded-lg px-3.5 py-2.5"><strong>Cohort Fit:</strong> ${p.tailored_hook}</div>` : ''}
+
+            <!-- Dimension Detail Tabs (CBA/ROI, Licensing & Cost Control, Project Plan, Data Governance) -->
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap gap-1.5 border-b border-slate-800 pb-2.5">
+                ${TABS.map(t => `
+                  <button onclick="setCardTab('${p.sku}', '${t.key}')" class="text-xs px-3 py-1.5 rounded-lg font-medium transition ${activeTab === t.key ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-slate-900 text-slate-400 hover:text-white'}">
+                    ${t.label}
+                  </button>
+                `).join('')}
+              </div>
+              <div>${renderDimensionTabBody(p, activeTab)}</div>
+            </div>
+
+            ${p.highlighted_review ? `
+              <div class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-3.5 space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-amber-300">“${p.highlighted_review.headline}”</span>
+                  ${p.highlighted_review.verified_deployment ? '<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">✓ Verified Deployment</span>' : ''}
+                </div>
+                <p class="text-xs text-slate-400 italic">"${p.highlighted_review.excerpt}"</p>
+                <div class="text-[11px] text-slate-500">— ${p.highlighted_review.reviewer_label}</div>
+              </div>
+            ` : ''}
+
+            ${p.cohort_also_explored && p.cohort_also_explored.length ? `
+              <div class="pt-2 border-t border-slate-800">
+                <div class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold mb-1.5">Peers in your cohort also explored / deployed</div>
+                <div class="flex flex-wrap gap-2">
+                  ${p.cohort_also_explored.map(c => `
+                    <span class="text-xs bg-indigo-500/10 border border-indigo-400/30 text-indigo-200 px-2.5 py-1 rounded-lg">
+                      ${c.name} • <strong>${c.purchased_pct}% deployed</strong>
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+              <span class="text-[11px] text-slate-500">Backed by Dataverse Governance-First Dimensions Repository</span>
+              <button onclick="requestAccess('${p.sku}', '${p.name.replace(/'/g, "\'")}')" class="text-xs px-4 py-2 rounded-lg ${IS_GUIDED_MODE ? 'bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400' : 'bg-slate-800 text-emerald-300 border border-emerald-500/30 hover:bg-slate-700'}">
+                ${IS_GUIDED_MODE ? 'Book Guided Architecture & TCO Review →' : 'Request Sandbox & Commercial Pack →'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function getSelectedCloudCode() {
+      const v = document.getElementById('targetCloudSelect')?.value;
+      return v ? parseInt(v, 10) : null;
+    }
+
+    function getCloudRegionNotes() {
+      const v = document.getElementById('cloudRegionNotesInput')?.value?.trim();
+      return v || null;
+    }
+
+    function getSelectedCloudLabel() {
+      const code = document.getElementById('targetCloudSelect')?.value;
+      return (code && CLOUD_BY_CODE[code]) ? CLOUD_BY_CODE[code].label : 'Multi-Cloud (Default)';
+    }
+
+    function onCloudChange() {
+      const code = document.getElementById('targetCloudSelect').value;
+      const noteBox = document.getElementById('cloudDeliveryNote');
+      if (code && CLOUD_BY_CODE[code]) {
+        noteBox.innerHTML = `<strong>Delivery Architecture:</strong> ${CLOUD_BY_CODE[code].delivery_note}`;
+        noteBox.classList.remove('hidden');
+      } else {
+        noteBox.classList.add('hidden');
+      }
+      scheduleSaveEvaluationDraft();
+      sendIntentSignal({
+        signal_type: 715000001,
+        industry_id: document.getElementById('industrySelect').value || null,
+        persona_id: document.getElementById('titleSelect').value || null,
+        problem_id: document.getElementById('problemSelect').value || null,
+        buyer_role_id: document.getElementById('buyerRoleSelect').value || null,
+        comfort_profile_id: document.getElementById('comfortSelect').value || null,
+      });
+    }
+
+    function requestAccess(sku, name) {
+      requireVisitorLogin(`Request Access / Commercial Pack: ${name} (${sku})`, () => {
+        _executeRequestAccess(sku, name);
+      });
+    }
+
+    function _executeRequestAccess(sku, name) {
+      openTrialProvisionModal(sku, name);
+    }
+
+    function openTrialProvisionModal(sku, name) {
+      const prod = CURRENT_PRODUCTS.find(p => p.sku === sku) || {};
+      const roiMeta = prod.dimension_specs?.['roi-realization']?.[0]?.metadata || {};
+      const baseAcv = roiMeta.annual_subscription_usd || 48000;
+      const scaledAcv = Math.round(baseAcv * (1 + (SCALE_FACTOR - 1) * 0.45));
+      const cloudLabel = getSelectedCloudLabel();
+      const regionNote = getCloudRegionNotes();
+      const cloudDisplay = regionNote ? `${cloudLabel} [${regionNote}]` : cloudLabel;
+
+      document.getElementById('provSku').value = sku;
+      document.getElementById('provName').value = name;
+      document.getElementById('provBaseAcv').value = String(baseAcv);
+      document.getElementById('provSummaryHeader').textContent = `${name} (${sku})`;
+      document.getElementById('provSummaryMeta').textContent = `Target Cloud: ${cloudDisplay} • Scale: ${SCALE_FACTOR.toFixed(1)}x • Post-Trial Subscription: ${fmtUsd(scaledAcv)}/yr`;
+
+      if (VISITOR_PROFILE) {
+        document.getElementById('provFullName').value = VISITOR_PROFILE.full_name || '';
+        document.getElementById('provEmail').value = VISITOR_PROFILE.email || '';
+        document.getElementById('provCompany').value = VISITOR_PROFILE.company || '';
+        document.getElementById('provJobTitle').value = VISITOR_PROFILE.job_title || '';
+      }
+
+      document.getElementById('provResultBox').classList.add('hidden');
+      document.getElementById('trialProvisionForm').classList.remove('hidden');
+      onComputeModeChange();
+      document.getElementById('trialProvisionModal').classList.remove('hidden');
+    }
+
+
+    function openProvisionInspectorModal(prefillRef = '') {
+      requireVisitorLogin(
+        'Header: My Trials & Provisioning Results (Auth Solicitation)',
+        () => {
+          _openVerifiedProvisionInspector(prefillRef);
+        },
+        {
+          title: 'Authentication Required to View Provisioning Results',
+          subtitle: 'You need to be authenticated to inspect live I-A-D provisioning results, Delta Sharing recipient tokens, and trial schedules. Verify your work profile below to unlock immediate access.',
+        }
+      );
+    }
+
+    function _openVerifiedProvisionInspector(prefillRef = '') {
+      const banner = document.getElementById('inspIdentityBanner');
+      if (VISITOR_PROFILE) {
+        banner.textContent = `Verified Profile: ${VISITOR_PROFILE.full_name} (${VISITOR_PROFILE.company}) • ${VISITOR_PROFILE.email}`;
+      } else {
+        banner.textContent = 'Inspecting live I-A-D endpoints without cloud console login.';
+      }
+      if (prefillRef) {
+        document.getElementById('inspRefInput').value = prefillRef;
+      }
+      document.getElementById('provisionInspectorModal').classList.remove('hidden');
+      fetchAndRenderProvisions();
+    }
+
+    function closeProvisionInspectorModal() {
+      document.getElementById('provisionInspectorModal').classList.add('hidden');
+    }
+
+    function renderSampleProvisionTelemetry() {
+      const sample = [{
+        cds_name: 'TRIAL-SAMPLE01',
+        cds_trial_status: 'PREVIEW_SAMPLE',
+        cds_product_name: 'GovernanceFirst™ Enterprise AI & RAG Accelerator',
+        cds_product_sku: 'CDS-AI-GATEWAY-PACK-V1',
+        cds_annual_contract_value_usd: 48000,
+        cds_auto_convert_date_iso: 'Day 15 Auto-Convert',
+        cds_target_cloud_label: 'Multi-Cloud (Azure / AWS / GCP / IBM / Oracle)',
+        cds_client_workspace_or_sub_id: 'byoc:client-unity-catalog-metastore-01',
+        cds_delta_share_recipient_token: 'iad-share://cds-ai-gateway-pack-v1/sample98a7c4e1',
+        iad_control_plane_verification: {
+          compute_ownership: 'Client BYOC Workspace ($0 CDS Compute)',
+          live_health_checks: [
+            { check: 'Microsoft Purview Gate Manager (Sensitivity Label & DLP)', status: 'VERIFIED', latency_ms: 12 },
+            { check: 'I-A-D Entitlement & Dynamics 365 Sync', status: 'PASS', latency_ms: 16 },
+            { check: 'Zero-PII Column Masking Policy', status: 'ENFORCED', latency_ms: 10 },
+            { check: 'FinOps Hard Spend / Token Cap & Recipient Handshake', status: 'ACTIVE', latency_ms: 19 },
+          ],
+          sample_governed_tables: [
+            'cds_ai_gateway_pack_v1.gold_governed_metrics',
+            'cds_ai_gateway_pack_v1.audit_lineage_ledger',
+            'cds_ai_gateway_pack_v1.pii_masked_operational_feed',
+          ],
+        },
+      }];
+      renderProvisionCards(sample, true);
+    }
+
+    async function fetchAndRenderProvisions() {
+      const email = (VISITOR_PROFILE?.email || '').trim();
+      const ref = document.getElementById('inspRefInput').value.trim();
+      const container = document.getElementById('inspResultsContainer');
+      if (!email && !ref) {
+        container.innerHTML = '<div class="text-amber-300 bg-slate-950 border border-amber-500/30 rounded-xl p-4">Please verify your work profile or enter a Trial Reference ID.</div>';
+        return;
+      }
+      container.innerHTML = '<div class="text-slate-400 bg-slate-950 border border-slate-800 rounded-xl p-4">Querying I-A-D Control Plane &amp; Dataverse...</div>';
+
+      const params = new URLSearchParams();
+      if (email) params.set('email', email);
+      if (ref) params.set('reference_id', ref);
+
+      const res = await fetch(`/v1/environments/my-provisions?${params.toString()}`);
+      if (!res.ok) {
+        container.innerHTML = `<div class="text-rose-300 bg-slate-950 border border-rose-500/30 rounded-xl p-4">Error loading results: ${await res.text()}</div>`;
+        return;
+      }
+      const items = await res.json();
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-3">
+            <div class="text-sm font-bold text-white">No Active I-A-D Trials Yet for ${email || ref}</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Your Dynamics 365 advisory profile is verified and ready. Select any GovernanceFirst™ data product or AI accelerator to initiate a <strong>14-day client-funded trial</strong> (BYOC Delta Sharing or your cloud subscription) and inspect live results here without logging into your cloud console.
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="button" onclick="closeProvisionInspectorModal(); navigateToPage(2);" class="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400 transition">
+                Browse Solutions &amp; Start 14-Day Trial →
+              </button>
+              <button type="button" onclick="renderSampleProvisionTelemetry()" class="px-4 py-2 rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-200 font-semibold text-xs hover:bg-sky-500/20 transition">
+                Preview Sample I-A-D Telemetry
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      renderProvisionCards(items, false);
+    }
+
+    function renderProvisionCards(items, isSample) {
+      const container = document.getElementById('inspResultsContainer');
+      const headerNote = isSample
+        ? '<div class="text-[11px] text-amber-300 bg-amber-950/35 border border-amber-500/35 rounded-lg px-3 py-2">Sample Preview Mode — Showing how live I-A-D provisioning results appear once activated.</div>'
+        : '';
+      container.innerHTML = headerNote + items.map(item => {
+        const v = item.iad_control_plane_verification || {};
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-sky-300">${item.cds_name}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">${item.cds_trial_status}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-200">Zero Cloud Login Verified</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">${item.cds_product_name} (${item.cds_product_sku})</div>
+              </div>
+              <div class="text-right">
+                <div class="text-amber-300 font-bold">$${(item.cds_annual_contract_value_usd || 0).toLocaleString('en-US')}/yr</div>
+                <div class="text-[11px] text-slate-400">Auto-Converts: <strong class="text-amber-200">${item.cds_auto_convert_date_iso}</strong></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[11px]">
+              <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
+                <div class="text-slate-400">Target Cloud &amp; Client Binding</div>
+                <div class="text-slate-100 font-semibold mt-0.5">${item.cds_target_cloud_label}</div>
+                <div class="text-sky-300 font-mono mt-0.5 break-all">${item.cds_client_workspace_or_sub_id}</div>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
+                <div class="text-slate-400">I-A-D Delta Sharing Endpoint (No Console Login Required)</div>
+                <div class="text-emerald-300 font-mono mt-0.5 break-all">${item.cds_delta_share_recipient_token}</div>
+                <div class="text-slate-400 mt-0.5">${v.compute_ownership || ''}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${(v.live_health_checks || []).map(hc => `
+                <div class="flex items-center justify-between bg-slate-900/70 border border-slate-800/80 rounded-lg px-2.5 py-1.5 text-[11px]">
+                  <span class="text-slate-300">${hc.check}</span>
+                  <span class="font-mono text-emerald-300 font-semibold">${hc.status} (${hc.latency_ms}ms)</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-2.5 space-y-1">
+              <div class="text-[11px] font-semibold text-indigo-300">Live Governed Tables Exposed via I-A-D Share:</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${(v.sample_governed_tables || []).map(tbl => `
+                  <code class="text-[11px] px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-200">${tbl}</code>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function closeTrialProvisionModal() {
+      document.getElementById('trialProvisionModal').classList.add('hidden');
+    }
+
+    function onComputeModeChange() {
+      const mode = document.querySelector('input[name="compute_ownership_mode"]:checked')?.value || 'BYOC_DELTA_SHARE';
+      const labelEl = document.getElementById('provWorkspaceLabel');
+      const inputEl = document.getElementById('provWorkspaceInput');
+      const authWrap = document.getElementById('provWrittenAuthWrapper');
+      const authCheck = document.getElementById('provWrittenAuthCheck');
+
+      if (mode === 'CLIENT_SUBSCRIPTION_MANAGED') {
+        labelEl.textContent = 'Client Cloud Subscription / Account ID (Azure Subscription GUID, AWS Account ID, or GCP Project) *';
+        inputEl.placeholder = 'e.g., Azure Sub: 8f3a91c2-xxxx-xxxx-xxxx-91a4b2c10000';
+        authWrap.classList.remove('hidden');
+        authCheck.required = true;
+      } else {
+        labelEl.textContent = 'Client Workspace / Unity Catalog Metastore / Snowflake Account ID (BYOC) *';
+        inputEl.placeholder = 'e.g., azure:eastus2:metastore-prod-01 or aws:us-east-1:uc-9941';
+        authWrap.classList.add('hidden');
+        authCheck.required = false;
+        authCheck.checked = false;
+      }
+    }
+
+    async function submitTrialProvision(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.session_id = SESSION_ID;
+      body.written_auth_granted = Boolean(document.getElementById('provWrittenAuthCheck')?.checked);
+      body.auto_convert_accepted = Boolean(document.getElementById('provAutoConvertCheck')?.checked);
+      body.target_cloud_label = getSelectedCloudLabel();
+      body.cloud_region_or_notes = getCloudRegionNotes();
+      body.scale_factor = SCALE_FACTOR;
+      body.annual_subscription_usd = parseInt(document.getElementById('provBaseAcv').value, 10) || 48000;
+      body.is_guided_mode = IS_GUIDED_MODE;
+
+      const res = await fetch('/v1/environments/provision-trial', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        alert('Provisioning validation failed: ' + errText);
+        return;
+      }
+      const data = await res.json();
+
+      document.getElementById('trialProvisionForm').classList.add('hidden');
+      document.getElementById('provRefBadge').textContent = `${data.reference_id} • ${data.trial_status}`;
+      document.getElementById('provTokenOutput').value = data.delta_share_recipient_token;
+      document.getElementById('provConversionSummary').innerHTML =
+        `<strong>14-Day Governed Trial Active (${data.trial_start_iso})</strong> → Automatically converts to paid subscription ` +
+        `<strong>(${fmtUsd(data.annual_contract_value_usd)}/yr)</strong> on <strong>${data.auto_convert_date_iso}</strong> unless cancelled in writing prior.`;
+
+      document.getElementById('provStepsList').innerHTML = data.steps.map(s => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-0.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-emerald-300">Step ${s.step}: ${s.title}</span>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">${s.status}</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">${s.detail}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('provResultBox').classList.remove('hidden');
+    }
+
+    function togglePublisher() {
+      document.getElementById('publisherModal').classList.toggle('hidden');
+    }
+
+    async function submitProduct(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.catalog_status = 715000000;
+      const createRes = await fetch('/v1/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!createRes.ok) return alert('Error creating product');
+      await fetch(`/v1/products/${body.sku}/publish`, { method: 'POST' });
+      togglePublisher();
+      e.target.reset();
+      await loadGatePicklists();
+      await loadAdvisorPersonas();
+      await loadAllPublished();
+    }
+
+    init();
+  </script>
+
+
+  <!-- Public Footer -->
+  <footer class="border-t border-slate-900 bg-slate-950/80 mt-16 py-8 text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div id="footerCopyright">© 2026 Clear Data Solutions Inc. (ClearDataSolutionsInc.net) • All Rights Reserved</div>
+
+      <!-- Elegant Dynamics 365 Architectural Attribution Badge -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-sky-500/25 text-slate-300 shadow-sm">
+        <span class="h-2 w-2 rounded-full bg-sky-400 animate-pulse"></span>
+        <span class="text-[11px] tracking-wide text-slate-400">Architected &amp; Powered by</span>
+        <span class="text-[11px] font-semibold text-sky-300 tracking-tight">Microsoft Dynamics 365</span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <button id="footerPartnerLink" onclick="gatedNavigateUrl('/partners', 'Footer: Partner Co-Sell Portal')" class="hover:text-slate-300 transition">Partner Co-Sell Portal</button>
+        <a href="/admin" class="text-slate-600 hover:text-slate-400 transition">Operator Console</a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Universal CTA Intent Gate / Visitor Registration Modal -->
+  <div id="ctaGateModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-lg w-full p-6 md:p-7 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="ctaGateEyebrow" class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">ClearDataSolutionsInc.net • Executive Access</span>
+          <h3 id="ctaGateTitle" class="text-lg font-bold text-white mt-0.5">Verify Your Work Profile to Continue</h3>
+          <p id="ctaGateSubtitle" class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Unlock interactive CBA/ROI models, licensing caps, 30-60-90 day rollout blueprints, and sandbox specifications—persisted directly to your Dynamics 365 advisory profile.
+          </p>
+        </div>
+        <button onclick="closeCtaGateModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-[11px] text-amber-300 flex items-center justify-between">
+        <span>Selected Action: <strong id="ctaGateTriggerLabel">Continue...</strong></span>
+        <span class="text-slate-500">Dynamics 365 CRM Protected</span>
+      </div>
+
+      <form id="ctaGateForm" onsubmit="submitCtaGate(event)" class="space-y-3 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Full Name *</label>
+            <input name="full_name" required placeholder="Jordan Taylor" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Work Email *</label>
+            <input name="email" type="email" required placeholder="jordan@company.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Company / Organization *</label>
+            <input name="company" required placeholder="Acme Energy Corp" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs text-slate-400">Title / Role *</label>
+              <button type="button" onclick="promptAddGatePicklistItem('gate_roles', 'gateRoleSelect')" class="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold">+ Add Role</button>
+            </div>
+            <select id="gateRoleSelect" name="job_title" required onchange="onGatePicklistSelectChange(this, 'gate_roles')" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100">
+              <option value="VP Data & Analytics / Architect">VP Data &amp; Analytics / Architect</option>
+              <option value="CEO / President">CEO / President</option>
+              <option value="CFO / Budget Director">CFO / Budget Director</option>
+              <option value="Procurement Officer / Vendor Management">Procurement Officer / Vendor Management</option>
+              <option value="CISO / InfoSec & Compliance Officer">CISO / InfoSec &amp; Compliance Officer</option>
+              <option value="__ADD_NEW__">+ Add New Title / Role...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Phone (Optional)</label>
+            <input name="phone" placeholder="+1 (555) 234-5678" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs text-slate-400">Primary Interest / Goal</label>
+              <button type="button" onclick="promptAddGatePicklistItem('gate_goals', 'gateGoalSelect')" class="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold">+ Add Goal</button>
+            </div>
+            <select id="gateGoalSelect" name="interest_notes" onchange="onGatePicklistSelectChange(this, 'gate_goals')" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100">
+              <option value="Cost-Benefit Analysis (CBA) & Build-vs-Buy">Cost-Benefit Analysis (CBA) &amp; Build-vs-Buy</option>
+              <option value="Defensible ROI & Payback Modeling">Defensible ROI &amp; Payback Modeling</option>
+              <option value="Databricks Lakehouse & Unity Catalog DW">Databricks Lakehouse &amp; Unity Catalog DW</option>
+              <option value="Azure Fabric / Synapse / SQL Modernization">Azure Fabric / Synapse / SQL Modernization</option>
+              <option value="Enterprise AI Governance & Token FinOps">Enterprise AI Governance &amp; Token FinOps</option>
+              <option value="Zero-PII Masking & Regulatory Compliance">Zero-PII Masking &amp; Regulatory Compliance</option>
+              <option value="__ADD_NEW__">+ Add New Primary Interest / Goal...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <span class="text-[11px] text-slate-500">One-time verification per session</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeCtaGateModal()" class="px-3.5 py-2 rounded-lg border border-slate-700 text-slate-300 text-xs">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400 transition">
+              Verify &amp; Continue →
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- I-A-D Provisioning & Auto-Converting Trial Modal -->
+  <div id="trialProvisionModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-sky-500/45 rounded-2xl max-w-2xl w-full p-6 md:p-7 space-y-4 shadow-2xl my-8">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold">Infrastructure-as-Data (I-A-D) • Zero-CDS-Compute Provisioning</span>
+          <h3 id="provSummaryHeader" class="text-lg font-bold text-white mt-0.5">Initiate 14-Day Governed Trial</h3>
+          <p id="provSummaryMeta" class="text-xs text-emerald-300 mt-0.5"></p>
+        </div>
+        <button onclick="closeTrialProvisionModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+
+      <!-- Mandatory Client-Funded Compute & Auto-Conversion Notice -->
+      <div class="bg-slate-950 border border-amber-500/35 rounded-xl p-3.5 text-xs text-slate-300 space-y-1.5">
+        <div class="font-semibold text-amber-300">Commercial &amp; Compute Governance Policy (Mandatory):</div>
+        <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-400">
+          <li><strong>Client-Funded Compute Only:</strong> CDS provisions via <em>Infrastructure-as-Data (I-A-D)</em>—never on CDS Azure/AWS credits. You must either bind your own workspace (BYOC Delta Sharing) or grant explicit written authorization to deploy inside your cloud subscription.</li>
+          <li><strong>Automatic Trial-to-Paid Conversion:</strong> Your 14-day governed trial automatically converts into a paid annual subscription on Day 15 unless cancelled in writing prior to expiration.</li>
+        </ul>
+      </div>
+
+      <form id="trialProvisionForm" onsubmit="submitTrialProvision(event)" class="space-y-3.5 text-xs">
+        <input type="hidden" id="provSku" name="product_sku" />
+        <input type="hidden" id="provName" name="product_name" />
+        <input type="hidden" id="provBaseAcv" />
+
+        <!-- Compute Ownership Selection -->
+        <div class="space-y-2">
+          <label class="block font-semibold text-slate-200">1. Select Client-Owned Compute &amp; Delivery Architecture *</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="bg-slate-950 border border-slate-700 rounded-xl p-3 cursor-pointer hover:border-sky-400 flex items-start gap-2.5">
+              <input type="radio" name="compute_ownership_mode" value="BYOC_DELTA_SHARE" checked onchange="onComputeModeChange()" class="mt-0.5 accent-sky-400" />
+              <div>
+                <div class="font-bold text-white">Option A: Bring Your Own Workspace (BYOC)</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Zero-copy I-A-D Delta Sharing into your existing Databricks, Fabric, BigQuery, or Snowflake workspace.</div>
+              </div>
+            </label>
+            <label class="bg-slate-950 border border-slate-700 rounded-xl p-3 cursor-pointer hover:border-sky-400 flex items-start gap-2.5">
+              <input type="radio" name="compute_ownership_mode" value="CLIENT_SUBSCRIPTION_MANAGED" onchange="onComputeModeChange()" class="mt-0.5 accent-sky-400" />
+              <div>
+                <div class="font-bold text-white">Option B: Deploy in Your Cloud Subscription</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">CDS engineers deploy inside your Azure/AWS/GCP subscription under explicit written authorization.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label id="provWorkspaceLabel" class="block text-slate-300 font-medium mb-1">Client Workspace / Unity Catalog Metastore ID (BYOC) *</label>
+          <input id="provWorkspaceInput" name="client_workspace_or_sub_id" required placeholder="e.g., azure:eastus2:metastore-prod-01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+        </div>
+
+        <!-- Written Authorization Checkbox (shown for Option B) -->
+        <div id="provWrittenAuthWrapper" class="hidden bg-sky-950/35 border border-sky-500/40 rounded-lg p-3">
+          <label class="flex items-start gap-2.5 cursor-pointer text-[11px] text-sky-200">
+            <input id="provWrittenAuthCheck" type="checkbox" class="mt-0.5 accent-sky-400" />
+            <span>
+              <strong>Explicit Written Deployment Authorization:</strong> As an authorized representative of my organization, I grant Clear Data Solutions Inc. written permission to provision and configure this I-A-D environment inside the client-owned cloud subscription specified above.
+            </span>
+          </label>
+        </div>
+
+        <!-- Authorized Signatory Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">Authorized Contact Name *</label>
+            <input id="provFullName" name="full_name" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Work Email *</label>
+            <input id="provEmail" name="email" type="email" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Company / Organization *</label>
+            <input id="provCompany" name="company" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-slate-400">Title / Role *</label>
+              <button type="button" onclick="promptAddGatePicklistItem('gate_roles', 'provJobTitle')" class="text-[11px] text-sky-300 hover:text-sky-200 font-semibold">+ Add Role</button>
+            </div>
+            <select id="provJobTitle" name="job_title" required onchange="onGatePicklistSelectChange(this, 'gate_roles')" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100">
+              <option value="VP Data & Analytics / Architect">VP Data &amp; Analytics / Architect</option>
+              <option value="CEO / President">CEO / President</option>
+              <option value="CFO / Budget Director">CFO / Budget Director</option>
+              <option value="Procurement Officer / Vendor Management">Procurement Officer / Vendor Management</option>
+              <option value="CISO / InfoSec & Compliance Officer">CISO / InfoSec &amp; Compliance Officer</option>
+              <option value="__ADD_NEW__">+ Add New Title / Role...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Mandatory Auto-Converting Trial Acceptance -->
+        <div class="bg-emerald-950/30 border border-emerald-500/35 rounded-lg p-3">
+          <label class="flex items-start gap-2.5 cursor-pointer text-[11px] text-emerald-200">
+            <input id="provAutoConvertCheck" type="checkbox" required class="mt-0.5 accent-emerald-400" />
+            <span>
+              <strong>Commercial Trial &amp; Auto-Conversion Agreement:</strong> I acknowledge that this provisioning request initiates a <strong>14-day governed trial</strong> on client-funded compute and <strong>automatically converts to a paid annual subscription</strong> on Day 15 unless cancelled in writing prior to expiration.
+            </span>
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeTrialProvisionModal()" class="px-4 py-2 rounded-lg border border-slate-700 text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 transition">
+            Activate I-A-D Trial &amp; Bind Entitlement →
+          </button>
+        </div>
+      </form>
+
+      <!-- Live Provisioning Status Result -->
+      <div id="provResultBox" class="hidden space-y-3 pt-1">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <span class="text-xs font-bold text-emerald-300">I-A-D Entitlement &amp; Trial Provisioned</span>
+          <span id="provRefBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300"></span>
+        </div>
+        <div id="provConversionSummary" class="bg-amber-950/35 border border-amber-500/35 rounded-lg p-3 text-xs text-amber-200"></div>
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-1">
+          <div class="text-[11px] text-slate-400">I-A-D Delta Sharing Recipient Activation Token:</div>
+          <input id="provTokenOutput" readonly class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-xs text-sky-300" />
+        </div>
+        <div id="provStepsList" class="space-y-2"></div>
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTrialProvisionModal(); openProvisionInspectorModal(document.getElementById('provRefBadge').textContent.split(' ')[0]);" class="px-4 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold hover:bg-sky-400 transition">
+            Inspect Live Results Without Cloud Login →
+          </button>
+          <button type="button" onclick="closeTrialProvisionModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Zero-Cloud-Login Provisioning Results Inspector Modal -->
+  <div id="provisionInspectorModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-sky-500/45 rounded-2xl max-w-3xl w-full p-6 md:p-7 space-y-5 shadow-2xl my-8">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold">I-A-D Control Plane Telemetry • Zero Cloud Console Login Required</span>
+          <h3 class="text-lg font-bold text-white mt-0.5">Live Provisioning Results &amp; Entitlement Inspector</h3>
+          <p id="inspIdentityBanner" class="text-xs text-emerald-300 mt-0.5"></p>
+        </div>
+        <button onclick="closeProvisionInspectorModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-slate-400">Reference Lookup (Optional):</span>
+          <input id="inspRefInput" placeholder="TRIAL-XXXXXXXX" class="w-44 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 font-mono text-slate-100 text-xs" />
+          <button type="button" onclick="fetchAndRenderProvisions()" class="px-3 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold hover:bg-sky-300 transition">
+            Refresh
+          </button>
+        </div>
+        <button type="button" onclick="renderSampleProvisionTelemetry()" class="text-[11px] text-amber-300 hover:text-amber-200 underline">
+          Preview Sample I-A-D Telemetry
+        </button>
+      </div>
+
+      <div id="inspResultsContainer" class="space-y-4 max-h-[60vh] overflow-y-auto pr-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Precision CBA / Environment Calibration Modal -->
+  <div id="calibrationModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">GovernanceFirst™ Least-Privilege Protocol</span>
+          <h3 class="text-lg font-bold text-white">Request Environment-Calibrated CBA &amp; ROI</h3>
+        </div>
+        <button onclick="closeCalibrationModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 space-y-1.5">
+        <div class="font-semibold text-emerald-300">Our Responsibility &amp; Zero-Data-Exposure Guarantee:</div>
+        <ul class="list-disc pl-4 space-y-1 text-slate-400">
+          <li><strong>Metadata-Only Scope:</strong> Reads only Unity Catalog / Information Schema row counts, table lineage, and compute job metrics.</li>
+          <li><strong>Zero Payload or PII Access:</strong> Customer rows, secrets, and storage blobs remain strictly inaccessible.</li>
+          <li><strong>Time-Bound &amp; Auditable:</strong> Single-purpose service principal with automatic expiration and full audit log.</li>
+        </ul>
+      </div>
+
+      <form id="calibrationForm" onsubmit="submitCalibration(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="calSku" name="product_sku" />
+        <input type="hidden" id="calName" name="product_name" />
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Target Product</label>
+          <input id="calProductDisplay" disabled class="w-full bg-slate-950/60 border border-slate-800 rounded-lg px-3 py-2 text-slate-300 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Work Email</label>
+            <input name="contact_email" type="email" required placeholder="name@enterprise.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Cloud / Catalog Platform</label>
+            <select name="cloud_provider" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+              <option value="AWS (Databricks / Redshift / S3)">AWS (Databricks / Redshift / S3)</option>
+              <option value="Google Cloud (BigQuery / GCP Databricks)">Google Cloud (BigQuery / GCP Databricks)</option>
+              <option value="Microsoft Azure (Databricks / Fabric / Synapse)">Microsoft Azure (Databricks / Fabric)</option>
+              <option value="Oracle / IBM / Hybrid On-Prem">Oracle / IBM / Hybrid On-Prem</option>
+              <option value="Snowflake Multi-Cloud">Snowflake Multi-Cloud</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">How Did You Hear About CDS?</label>
+            <select id="calAttributionSelect" name="referral_source" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+              <option value="">Select source...</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Partner / Event / Colleague Name</label>
+            <input id="calAttributionDetail" name="referral_detail" placeholder="e.g., Databricks Summit / Peer" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Optional Scope Notes (e.g., number of workspaces or audit deadline)</label>
+          <textarea name="notes" rows="2" placeholder="We want exact 3-year TCO across 3 production workspaces ahead of Q2 board review." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCalibrationModal()" class="px-4 py-2 rounded-lg border border-slate-700 text-slate-300 text-xs">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-amber-400 text-slate-950 font-semibold hover:bg-amber-300 text-xs">Request Least-Privilege Scan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function onAttributionChange() {
+      const val = document.getElementById('attributionSelect').value;
+      const detail = document.getElementById('attributionDetailInput').value.trim();
+      ATTRIBUTION_CTX.referral_source = val ? parseInt(val, 10) : null;
+      ATTRIBUTION_CTX.referral_detail = detail || null;
+      saveAttributionCtx();
+      scheduleSaveEvaluationDraft();
+      sendIntentSignal({
+        signal_type: 715000001,
+        industry_id: document.getElementById('industrySelect').value || null,
+        persona_id: document.getElementById('titleSelect').value || null,
+        problem_id: document.getElementById('problemSelect').value || null,
+        buyer_role_id: document.getElementById('buyerRoleSelect').value || null,
+        comfort_profile_id: document.getElementById('comfortSelect').value || null,
+      });
+    }
+
+    function openCalibrationModal(sku, name) {
+      document.getElementById('calSku').value = sku;
+      document.getElementById('calName').value = name;
+      document.getElementById('calProductDisplay').value = `${name} (${sku})`;
+      if (ATTRIBUTION_CTX.referral_source) {
+        document.getElementById('calAttributionSelect').value = String(ATTRIBUTION_CTX.referral_source);
+      }
+      if (ATTRIBUTION_CTX.referral_detail) {
+        document.getElementById('calAttributionDetail').value = ATTRIBUTION_CTX.referral_detail;
+      }
+      const cloudCode = document.getElementById('targetCloudSelect')?.value;
+      const calCloudSel = document.querySelector('#calibrationForm select[name="cloud_provider"]');
+      if (cloudCode && CLOUD_BY_CODE[cloudCode] && calCloudSel) {
+        const lbl = CLOUD_BY_CODE[cloudCode].label;
+        for (const opt of calCloudSel.options) {
+          if (lbl.toLowerCase().includes('azure') && opt.value.toLowerCase().includes('azure')) opt.selected = true;
+          else if (lbl.toLowerCase().includes('amazon') && opt.value.toLowerCase().includes('aws')) opt.selected = true;
+          else if (lbl.toLowerCase().includes('snowflake') && opt.value.toLowerCase().includes('snowflake')) opt.selected = true;
+        }
+      }
+      document.getElementById('calibrationModal').classList.remove('hidden');
+    }
+
+    function closeCalibrationModal() {
+      document.getElementById('calibrationModal').classList.add('hidden');
+    }
+
+    async function submitCalibration(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.session_id = SESSION_ID;
+      body.industry_id = document.getElementById('industrySelect').value || null;
+      body.persona_id = document.getElementById('titleSelect').value || null;
+      body.buyer_role_id = document.getElementById('buyerRoleSelect').value || null;
+      body.referral_source = body.referral_source ? parseInt(body.referral_source, 10) : ATTRIBUTION_CTX.referral_source;
+      body.referral_detail = body.referral_detail || ATTRIBUTION_CTX.referral_detail;
+      body.referrer_url = ATTRIBUTION_CTX.referrer_url;
+      body.utm_source = ATTRIBUTION_CTX.utm_source;
+      body.utm_medium = ATTRIBUTION_CTX.utm_medium;
+      body.utm_campaign = ATTRIBUTION_CTX.utm_campaign;
+      body.target_cloud = getSelectedCloudCode();
+      body.cloud_region_or_notes = getCloudRegionNotes();
+
+      const res = await fetch('/v1/discover/precision-calibration', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        alert('Could not submit calibration request. Check server logs.');
+        return;
+      }
+      const data = await res.json();
+      closeCalibrationModal();
+      e.target.reset();
+      alert(`Precision CBA Calibration Request Logged (${data.reference_id}).\n\n${data.governance_guarantee}`);
+    }
+
+  </script>
+</body>
+</html>

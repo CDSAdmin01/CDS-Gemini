@@ -1,0 +1,82 @@
+﻿publisher:
+  unique_name: cleardatasolutions
+  friendly_name: Clear Data Solutions
+  prefix: cds
+  option_value_prefix: 71500
+
+solution:
+  unique_name: CDS_Marketplace_Core
+  friendly_name: CDS Governance-First Marketplace Core
+  version: 1.0.4.0
+
+custom_tables:
+  - schema_name: cds_product_review
+    display_name: Product Review
+    plural_name: Product Reviews
+    description: Verified customer review and governance outcome highlight displayed in marketplace recommendations.
+    attributes:
+      - schema_name: cds_name
+        display_name: Review Headline
+        type: String
+        max_length: 200
+        is_primary: true
+      - schema_name: cds_rating
+        display_name: Rating (1-5)
+        type: Integer
+        description: Overall score from 1 to 5.
+      - schema_name: cds_review_body
+        display_name: Review Summary
+        type: Memo
+        max_length: 4000
+      - schema_name: cds_reviewer_title_label
+        display_name: Reviewer Role Label
+        type: String
+        max_length: 120
+        description: Display attribution (e.g., "VP of Grid Operations, Fortune 500 Utility").
+      - schema_name: cds_is_verified_deployment
+        display_name: Verified Deployment
+        type: Boolean
+        description: True when tied to a provisioned cds_client_environment or completed Sales Order.
+      - schema_name: cds_is_featured
+        display_name: Highlight in Suggested List
+        type: Boolean
+        description: Pins this review snippet onto the suggested product card in the discovery funnel.
+      - schema_name: cds_moderation_status
+        display_name: Moderation Status
+        type: Picklist
+        options:
+          - label: Pending Review
+            value: 715000000
+          - label: Approved
+            value: 715000001
+          - label: Archived
+            value: 715000002
+
+relationships:
+  - schema_name: cds_product_reviews
+    parent_entity: product
+    child_entity: cds_product_review
+    lookup_schema_name: cds_product_id
+    lookup_display_name: Product
+
+  - schema_name: cds_industry_reviews
+    parent_entity: cds_industry
+    child_entity: cds_product_review
+    lookup_schema_name: cds_industry_id
+    lookup_display_name: Reviewer Industry
+
+  - schema_name: cds_persona_reviews
+    parent_entity: cds_buyer_persona
+    child_entity: cds_product_review
+    lookup_schema_name: cds_persona_id
+    lookup_display_name: Reviewer Role / Title
+
+  - schema_name: cds_account_reviews
+    parent_entity: account
+    child_entity: cds_product_review
+    lookup_schema_name: cds_account_id
+    lookup_display_name: Reviewing Account
+
+extended_standard_tables: []
+
+

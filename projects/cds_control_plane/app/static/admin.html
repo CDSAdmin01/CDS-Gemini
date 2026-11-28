@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDS Control Plane • Secured Operator Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold">OPS</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-semibold tracking-tight">CDS Secured Operator Console</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300">Restricted Access</span>
+          </div>
+          <p class="text-xs text-slate-400">ClearDataSolutionsInc.net • Catalog Publishing &amp; API Control Plane</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="/" class="text-xs px-3 py-1.5 rounded-md border border-slate-700 text-slate-300 hover:bg-slate-800">Branded Site (/)</a>
+        <a href="/white-label" class="text-xs px-3 py-1.5 rounded-md border border-slate-700 text-slate-300 hover:bg-slate-800">Non-Branded (/white-label)</a>
+        <button id="logoutBtn" onclick="logoutOperator()" class="hidden text-xs px-3 py-1.5 rounded-md border border-rose-500/40 text-rose-300 hover:bg-rose-500/10">Lock Console</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Operator Login Gate -->
+  <main id="loginGate" class="max-w-md mx-auto px-6 py-20">
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl space-y-5">
+      <div>
+        <span class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Operator Authentication</span>
+        <h2 class="text-xl font-bold text-white mt-1">Enter Operator Access Key</h2>
+        <p class="text-xs text-slate-400 mt-1">
+          Required to access <strong>+ Publish Product</strong> and <strong>Secured API Docs</strong>. (Configured via <code class="text-slate-300">CDS_ADMIN_KEY</code> in <code class="text-slate-300">.env</code>).
+        </p>
+      </div>
+      <form onsubmit="unlockConsole(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Operator Key</label>
+          <input id="adminKeyInput" type="password" required placeholder="Enter CDS_ADMIN_KEY..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-sm hover:bg-amber-300 transition">
+          Unlock Operator Console →
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Unlocked Operator Workspace -->
+  <main id="operatorWorkspace" class="hidden max-w-5xl mx-auto px-6 py-10 space-y-8">
+    <!-- Quick Operator Links -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+        <div class="text-xs font-semibold text-emerald-300">Public Branded Domain</div>
+        <div class="text-base font-bold text-white">ClearDataSolutionsInc.net</div>
+        <p class="text-xs text-slate-400">Clean public storefront without internal publisher or Swagger controls.</p>
+        <a href="/" target="_blank" class="inline-block text-xs text-emerald-300 hover:underline pt-1">Open Branded Storefront (/) →</a>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+        <div class="text-xs font-semibold text-indigo-300">White-Label / Non-Branded</div>
+        <div class="text-base font-bold text-white">Neutral Storefront Edition</div>
+        <p class="text-xs text-slate-400">Strips CDS branding and GovernanceFirst™ marks while keeping the live catalog.</p>
+        <a href="/white-label" target="_blank" class="inline-block text-xs text-indigo-300 hover:underline pt-1">Open Non-Branded View (/white-label) →</a>
+      </div>
+
+      <div class="bg-slate-900 border border-amber-500/35 rounded-2xl p-5 space-y-2">
+        <div class="text-xs font-semibold text-amber-300">Secured Control Plane API</div>
+        <div class="text-base font-bold text-white">OpenAPI / Swagger &amp; ReDoc</div>
+        <p class="text-xs text-slate-400">Authenticated interactive API specification protected by your operator key.</p>
+        <div class="flex gap-3 pt-1">
+          <a id="securedDocsLink" href="#" target="_blank" class="text-xs font-semibold text-amber-300 hover:underline">Open API Docs →</a>
+          <a id="securedRedocLink" href="#" target="_blank" class="text-xs text-slate-300 hover:underline">ReDoc →</a>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Active I-A-D Trials & Auto-Converting Subscriptions -->
+    <section class="bg-slate-900 border border-sky-500/35 rounded-2xl p-6 md:p-8 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-sky-300 font-semibold">I-A-D Provisioning &amp; Revenue Control</span>
+          <h2 class="text-xl font-bold text-white mt-0.5">Client-Funded Trials &amp; Auto-Converting Subscriptions</h2>
+        </div>
+        <button onclick="loadAdminTrials()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-200 hover:bg-slate-800">Refresh Trials</button>
+      </div>
+      <div id="adminTrialsList" class="space-y-3 text-xs text-slate-300">
+        <div class="text-slate-500">Loading provisioned trials...</div>
+      </div>
+    </section>
+
+    <!-- + Publish Product Form -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Catalog Governance</span>
+          <h2 class="text-xl font-bold text-white mt-0.5">+ Publish Marketplace Data Product</h2>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">Dataverse Synced</span>
+      </div>
+
+      <form id="publishForm" onsubmit="submitProduct(event)" class="space-y-4 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">SKU *</label>
+            <input name="sku" required placeholder="CDS-RISK-SCORE-V1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Version *</label>
+            <input name="version" required value="1.0.0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Logo URL (SVG/PNG) *</label>
+            <input name="logo_url" type="url" required value="https://api.dicebear.com/9.x/shapes/svg?seed=CDS" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Product Name *</label>
+          <input name="name" required placeholder="Counterparty Credit & Liquidity Stream" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Tooltip Short Summary *</label>
+          <input name="tooltip_summary" required maxlength="250" placeholder="Real-time governed data feed with automated PII masking." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Full Governance &amp; SLA Tooltip Spec *</label>
+          <textarea name="tooltip_detail" rows="3" required placeholder="Cadence: 60s | PII: Unity Catalog Column Mask | SLA: 99.95%" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5"></textarea>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400 transition">
+            Create &amp; Publish to Storefront →
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'cds_operator_admin_key';
+
+
+    async function loadAdminTrials() {
+      const key = sessionStorage.getItem(STORAGE_KEY) || '';
+      const box = document.getElementById('adminTrialsList');
+      if (!box) return;
+      const res = await fetch('/v1/environments/trials', { headers: { 'X-Admin-Key': key } });
+      if (!res.ok) {
+        box.innerHTML = '<div class="text-slate-500">No trial provisioning records yet.</div>';
+        return;
+      }
+      const rows = await res.json();
+      if (!rows.length) {
+        box.innerHTML = '<div class="text-slate-500">No trial provisioning records yet.</div>';
+        return;
+      }
+      box.innerHTML = rows.map(r => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-bold text-sky-300">${r.cds_name}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300">${r.cds_trial_status}</span>
+              <span class="text-amber-300 font-semibold">$${(r.cds_annual_contract_value_usd || 0).toLocaleString('en-US')}/yr</span>
+            </div>
+            <div class="text-white font-semibold">${r.cds_product_name} (${r.cds_product_sku})</div>
+            <div class="text-slate-400">Client: <strong>${r.cds_visitor_company}</strong> (${r.cds_visitor_name} &lt;${r.cds_visitor_email}&gt;)</div>
+            <div class="text-slate-400">Compute: <span class="text-slate-200">${r.cds_compute_ownership_mode}</span> • Target: <code class="text-sky-300">${r.cds_client_workspace_or_sub_id}</code></div>
+            <div class="text-slate-500">Trial Start: ${r.cds_trial_start_iso} • Auto-Convert Date: <strong class="text-amber-300">${r.cds_auto_convert_date_iso}</strong></div>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button onclick="setTrialStatus('${r.cds_environment_provisionid}', 'CONVERTED_PAID')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold hover:bg-emerald-500/30">Mark Paid</button>
+            <button onclick="setTrialStatus('${r.cds_environment_provisionid}', 'CANCELLED_PRIOR_TO_CONVERSION')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-400/35 text-rose-200 hover:bg-rose-500/25">Cancel Trial</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function setTrialStatus(id, status) {
+      const key = sessionStorage.getItem(STORAGE_KEY) || '';
+      const res = await fetch(`/v1/environments/trials/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
+        body: JSON.stringify({ trial_status: status }),
+      });
+      if (res.ok) loadAdminTrials();
+    }
+
+    async function verifyKey(key) {
+      const res = await fetch('/v1/admin/verify', {
+        method: 'POST',
+        headers: { 'X-Admin-Key': key },
+      });
+      return res.ok;
+    }
+
+    function activateWorkspace(key) {
+      document.getElementById('loginGate').classList.add('hidden');
+      document.getElementById('operatorWorkspace').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      document.getElementById('securedDocsLink').href = `/docs?admin_key=${encodeURIComponent(key)}`;
+      document.getElementById('securedRedocLink').href = `/redoc?admin_key=${encodeURIComponent(key)}`;
+      loadAdminTrials();
+    }
+
+    async function unlockConsole(e) {
+      e.preventDefault();
+      const key = document.getElementById('adminKeyInput').value.trim();
+      if (!(await verifyKey(key))) {
+        alert('Invalid Operator Access Key.');
+        return;
+      }
+      sessionStorage.setItem(STORAGE_KEY, key);
+      activateWorkspace(key);
+    }
+
+    function logoutOperator() {
+      sessionStorage.removeItem(STORAGE_KEY);
+      window.location.reload();
+    }
+
+    async function submitProduct(e) {
+      e.preventDefault();
+      const key = sessionStorage.getItem(STORAGE_KEY) || '';
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.catalog_status = 715000000;
+
+      const createRes = await fetch('/v1/products', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Key': key,
+        },
+        body: JSON.stringify(body),
+      });
+      if (!createRes.ok) {
+        alert('Error creating product: ' + (await createRes.text()));
+        return;
+      }
+      const pubRes = await fetch(`/v1/products/${encodeURIComponent(body.sku)}/publish`, {
+        method: 'POST',
+        headers: { 'X-Admin-Key': key },
+      });
+      if (!pubRes.ok) {
+        alert('Product created, but publish failed.');
+        return;
+      }
+      e.target.reset();
+      alert(`Product ${body.name} (${body.sku}) published to ClearDataSolutionsInc.net and White-Label storefronts!`);
+    }
+
+    (async () => {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved && (await verifyKey(saved))) {
+        activateWorkspace(saved);
+      }
+    })();
+  </script>
+</body>
+</html>

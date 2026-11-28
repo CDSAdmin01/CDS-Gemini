@@ -1,0 +1,63 @@
+publisher:
+  unique_name: cleardatasolutions
+  friendly_name: Clear Data Solutions
+  prefix: cds
+  option_value_prefix: 71500
+
+solution:
+  unique_name: CDS_Marketplace_Core
+  friendly_name: CDS Governance-First Marketplace Core
+  version: 1.0.7.0
+
+custom_tables:
+  - schema_name: cds_intent_signal
+    display_name: Intent Discovery Signal
+    plural_name: Intent Discovery Signals
+    description: Captures anonymous and qualified buyer discovery signals, referral channels, UTM parameters, and calibration requests.
+    attributes:
+      - schema_name: cds_name
+        display_name: Signal Name
+        type: String
+        max_length: 150
+        is_primary: true
+      - schema_name: cds_referral_source
+        display_name: Discovery / Referral Channel
+        type: Picklist
+        options:
+          - label: Microsoft / Azure Marketplace
+            value: 715000000
+          - label: Databricks Partner / Field Team
+            value: 715000001
+          - label: LinkedIn / Executive Social
+            value: 715000002
+          - label: Industry Conference / Event
+            value: 715000003
+          - label: Peer / Colleague Referral
+            value: 715000004
+          - label: Organic Search / Web
+            value: 715000005
+          - label: Direct / Outbound Outreach
+            value: 715000006
+      - schema_name: cds_referrer_url
+        display_name: HTTP Referrer & Landing Path
+        type: String
+        max_length: 500
+      - schema_name: cds_utm_source
+        display_name: UTM Source
+        type: String
+        max_length: 120
+      - schema_name: cds_utm_medium
+        display_name: UTM Medium
+        type: String
+        max_length: 120
+      - schema_name: cds_utm_campaign
+        display_name: UTM Campaign
+        type: String
+        max_length: 150
+      - schema_name: cds_referral_detail
+        display_name: Referral / Campaign Detail
+        type: String
+        max_length: 300
+
+relationships: []
+extended_standard_tables: []

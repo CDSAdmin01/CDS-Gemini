@@ -1,0 +1,2 @@
+cd "C:\Users\Pierre Godard\source\repos\CDS-Gemini\projects\cds_control_plane"
+python Utility\apply_patch.py

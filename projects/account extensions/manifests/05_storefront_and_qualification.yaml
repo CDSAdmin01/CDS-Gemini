@@ -1,0 +1,132 @@
+publisher:
+  unique_name: cleardatasolutions
+  friendly_name: Clear Data Solutions
+  prefix: cds
+  option_value_prefix: 71500
+
+solution:
+  unique_name: CDS_Marketplace_Core
+  friendly_name: CDS Governance-First Marketplace Core
+  version: 1.0.5.0
+
+custom_tables:
+  - schema_name: cds_storefront_content
+    display_name: Storefront Content & Token
+    plural_name: Storefront Contents
+    description: Marketing-managed HTML landing blocks, value pillars, and brand variables (e.g., {{brand_methodology_name}}).
+    attributes:
+      - schema_name: cds_name
+        display_name: Content Key
+        type: String
+        max_length: 120
+        is_primary: true
+      - schema_name: cds_section_type
+        display_name: Section Type
+        type: Picklist
+        options:
+          - label: Brand Variable
+            value: 715000000
+          - label: Hero Intro
+            value: 715000001
+          - label: Value Pillar
+            value: 715000002
+          - label: CTA Banner
+            value: 715000003
+      - schema_name: cds_header
+        display_name: Header / Variable Value
+        type: String
+        max_length: 300
+      - schema_name: cds_body_html
+        display_name: Body HTML
+        type: Memo
+        max_length: 10000
+      - schema_name: cds_icon_slug
+        display_name: Icon / Badge Slug
+        type: String
+        max_length: 80
+      - schema_name: cds_display_order
+        display_name: Display Order
+        type: Integer
+      - schema_name: cds_is_active
+        display_name: Is Active
+        type: Boolean
+
+  - schema_name: cds_buyer_role
+    display_name: Buying Role
+    plural_name: Buying Roles
+    description: Decision-making role in the buying committee (e.g., Economic Buyer, Technical Evaluator).
+    attributes:
+      - schema_name: cds_name
+        display_name: Buying Role Name
+        type: String
+        max_length: 150
+        is_primary: true
+      - schema_name: cds_slug
+        display_name: Slug
+        type: String
+        max_length: 80
+      - schema_name: cds_summary_html
+        display_name: Role Pitch HTML
+        type: Memo
+        max_length: 4000
+      - schema_name: cds_display_order
+        display_name: Display Order
+        type: Integer
+      - schema_name: cds_is_active
+        display_name: Is Active in Funnel
+        type: Boolean
+
+  - schema_name: cds_comfort_profile
+    display_name: Tech Comfort Profile
+    plural_name: Tech Comfort Profiles
+    description: Self-service vs. guided consultative buying preference used to adapt navigation and CTAs.
+    attributes:
+      - schema_name: cds_name
+        display_name: Comfort Level Label
+        type: String
+        max_length: 150
+        is_primary: true
+      - schema_name: cds_slug
+        display_name: Slug
+        type: String
+        max_length: 80
+      - schema_name: cds_guidance_html
+        display_name: Navigation Guidance HTML
+        type: Memo
+        max_length: 4000
+      - schema_name: cds_is_guided_mode
+        display_name: Requires Guided Walkthrough
+        type: Boolean
+      - schema_name: cds_display_order
+        display_name: Display Order
+        type: Integer
+      - schema_name: cds_is_active
+        display_name: Is Active in Funnel
+        type: Boolean
+
+relationships:
+  - schema_name: cds_role_intent_mappings
+    parent_entity: cds_buyer_role
+    child_entity: cds_product_intent_map
+    lookup_schema_name: cds_buyer_role_id
+    lookup_display_name: Buying Role
+
+  - schema_name: cds_comfort_intent_mappings
+    parent_entity: cds_comfort_profile
+    child_entity: cds_product_intent_map
+    lookup_schema_name: cds_comfort_profile_id
+    lookup_display_name: Tech Comfort Profile
+
+  - schema_name: cds_signal_buyer_role
+    parent_entity: cds_buyer_role
+    child_entity: cds_intent_signal
+    lookup_schema_name: cds_buyer_role_id
+    lookup_display_name: Buying Role
+
+  - schema_name: cds_signal_comfort_profile
+    parent_entity: cds_comfort_profile
+    child_entity: cds_intent_signal
+    lookup_schema_name: cds_comfort_profile_id
+    lookup_display_name: Tech Comfort Profile
+
+extended_standard_tables: []

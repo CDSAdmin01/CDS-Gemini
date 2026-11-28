@@ -1,0 +1,36 @@
+=== Registered CDS Tables in Dataverse ===
+  cds_artifact  ->  cds_artifacts
+  cds_asset  ->  cds_assets
+  cds_business_problem  ->  cds_business_problems
+  cds_buyer_persona  ->  cds_buyer_personas
+  cds_buyer_role  ->  cds_buyer_roles
+  cds_client_environment  ->  cds_client_environments
+  cds_column_governance  ->  cds_column_governances
+  cds_comfort_profile  ->  cds_comfort_profiles
+  cds_dataflow_spec  ->  cds_dataflow_specs
+  cds_dimension_detail  ->  cds_dimension_details
+  cds_dimension_header  ->  cds_dimension_headers
+  cds_document  ->  cds_documents
+  cds_dq_rule  ->  cds_dq_rules
+  cds_environment_provision  ->  cds_environment_provisions
+  cds_iad_config  ->  cds_iad_configs
+  cds_industry  ->  cds_industries
+  cds_intelligencerecord  ->  cds_intelligencerecords
+  cds_intent_signal  ->  cds_intent_signals
+  cds_opportunity  ->  cds_opportunities
+  cds_opportunityintelligence  ->  cds_opportunityintelligences
+  cds_partner_commission  ->  cds_partner_commissions
+  cds_product_affinity  ->  cds_product_affinities
+  cds_product_intent_map  ->  cds_product_intent_maps
+  cds_product_review  ->  cds_product_reviews
+  cds_requirement  ->  cds_requirements
+  cds_response  ->  cds_responses
+  cds_schema_registry  ->  cds_schema_registries
+  cds_solution  ->  cds_solutions
+  cds_source_connection  ->  cds_source_connections
+  cds_storefront_content  ->  cds_storefront_contents
+  cds_surveyresponse  ->  cds_surveyresponses
+  cds_surveyresponse1  ->  cds_surveyresponse1s
+  cds_surveyresponse2  ->  cds_surveyresponse2s
+
+ALL 10 MARKETPLACE & STOREFRONT TABLES VERIFIED LIVE!

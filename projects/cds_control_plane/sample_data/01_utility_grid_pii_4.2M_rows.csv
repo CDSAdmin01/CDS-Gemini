@@ -1,0 +1,4 @@
+substation_id,customer_name,customer_email,account_number,meter_id,load_kw,outage_minutes,row_count_estimate
+SUB-EAST-101,Jordan Vance,jvance@gridutility.com,ACCT-90412,MTR-7741,4820.5,12,4200000
+SUB-EAST-102,Elena Rostova,erostova@gridutility.com,ACCT-90419,MTR-7749,5190.2,0,4200000
+SUB-WEST-204,Marcus Sterling,msterling@gridutility.com,ACCT-90488,MTR-8812,6110.8,4,4200000

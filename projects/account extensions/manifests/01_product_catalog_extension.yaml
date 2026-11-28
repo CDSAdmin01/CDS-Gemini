@@ -1,0 +1,88 @@
+﻿publisher:
+  unique_name: cleardatasolutions
+  friendly_name: Clear Data Solutions
+  prefix: cds
+  option_value_prefix: 71500
+
+solution:
+  unique_name: CDS_Marketplace_Core
+  friendly_name: CDS Governance-First Marketplace Core
+  version: 1.0.1.0
+
+extended_standard_tables:
+  - logical_name: product
+    attributes:
+      - schema_name: cds_catalog_status
+        display_name: Catalog Status
+        type: Picklist
+        description: Marketplace lifecycle state for the data product.
+        options:
+          - label: Draft
+            value: 715000000
+          - label: Published
+            value: 715000001
+          - label: Deprecated
+            value: 715000002
+
+      - schema_name: cds_provisioning_type
+        display_name: Provisioning Type
+        type: Picklist
+        description: Delivery mechanism used when a client subscribes to this product.
+        options:
+          - label: Shared Subscription
+            value: 715000000
+          - label: Dedicated Deployment
+            value: 715000001
+          - label: Hybrid Connector
+            value: 715000002
+
+      - schema_name: cds_default_isolation_tier
+        display_name: Default Isolation Tier
+        type: Picklist
+        description: Default tenant isolation boundary provisioned for this product.
+        options:
+          - label: Shared
+            value: 715000000
+          - label: Dedicated
+            value: 715000001
+
+      - schema_name: cds_syndication_scope
+        display_name: Syndication Scope
+        type: Picklist
+        description: Visibility tier across internal, partner, and public storefronts.
+        options:
+          - label: Internal Only
+            value: 715000000
+          - label: Partner Network
+            value: 715000001
+          - label: Public Marketplace
+            value: 715000002
+
+      - schema_name: cds_logo_url
+        display_name: Product Logo URL
+        type: String
+        max_length: 500
+        description: HTTPS URL to the SVG or PNG logo displayed on marketplace product cards.
+
+      - schema_name: cds_tooltip_summary
+        display_name: Tooltip Short Summary
+        type: String
+        max_length: 250
+        description: Concise single-line hover tooltip shown on catalog cards.
+
+      - schema_name: cds_tooltip_detail
+        display_name: Full Tooltip & Governance Spec
+        type: Memo
+        max_length: 10000
+        description: Rich Markdown tooltip covering SLA, refresh cadence, PII classification, and usage notes.
+
+      - schema_name: cds_product_version
+        display_name: Semantic Version
+        type: String
+        max_length: 32
+        description: Current published product version (e.g., 1.0.0).
+
+custom_tables: []
+relationships: []
+
+

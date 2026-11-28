@@ -1,0 +1,13 @@
+{
+  "bundle_name": "cds_v3_review_bundle",
+  "output_dir": "C:\\CDS\\gem_upload",
+  "items": [
+    "seed_marketplace.py",
+    "app/main.py",
+    "app/config.py",
+    "app/models.py",
+    "app/routers/discovery.py",
+    "app/routers/products.py",
+    "app/static"
+  ]
+}

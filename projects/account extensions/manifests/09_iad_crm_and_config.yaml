@@ -1,0 +1,73 @@
+publisher:
+  unique_name: cleardatasolutions
+  friendly_name: Clear Data Solutions
+  prefix: cds
+  option_value_prefix: 71500
+
+solution:
+  unique_name: CDS_Marketplace_Core
+  friendly_name: CDS Governance-First Marketplace Core
+  version: 1.0.9.0
+
+custom_tables:
+  - schema_name: cds_iad_config
+    display_name: IaD Configuration Registry
+    plural_name: IaD Configuration Registries
+    description: Infrastructure-as-Data (IaD) runtime configuration driving dropdowns, cloud targets, partner tiers, CTA gates, and public release alerts without code deployments.
+    attributes:
+      - schema_name: cds_name
+        display_name: Config Key
+        type: String
+        max_length: 150
+        is_primary: true
+      - schema_name: cds_domain
+        display_name: Config Domain
+        type: String
+        max_length: 80
+      - schema_name: cds_label
+        display_name: Display Label
+        type: String
+        max_length: 200
+      - schema_name: cds_numeric_code
+        display_name: OptionSet / Numeric Code
+        type: Integer
+      - schema_name: cds_payload_json
+        display_name: Structured IaD JSON Payload
+        type: Memo
+        max_length: 10000
+      - schema_name: cds_display_order
+        display_name: Display Order
+        type: Integer
+      - schema_name: cds_is_active
+        display_name: Is Active
+        type: Boolean
+
+  - schema_name: cds_intent_signal
+    display_name: Intent Discovery Signal
+    plural_name: Intent Discovery Signals
+    description: Captures anonymous and registered buyer discovery signals, CTA gate captures, release alert subscriptions, and CRM lead bindings.
+    attributes:
+      - schema_name: cds_name
+        display_name: Signal Name
+        type: String
+        max_length: 150
+        is_primary: true
+      - schema_name: cds_cta_source
+        display_name: Triggered CTA / Action
+        type: String
+        max_length: 150
+      - schema_name: cds_visitor_email
+        display_name: Visitor Work Email
+        type: String
+        max_length: 200
+      - schema_name: cds_visitor_company
+        display_name: Visitor Company / Organization
+        type: String
+        max_length: 200
+      - schema_name: cds_crm_lead_id
+        display_name: Dynamics 365 Lead ID
+        type: String
+        max_length: 64
+
+relationships: []
+extended_standard_tables: []

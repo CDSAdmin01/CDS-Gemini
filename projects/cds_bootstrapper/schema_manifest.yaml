@@ -1,0 +1,208 @@
+﻿publisher:
+  unique_name: cleardatasolutions
+  friendly_name: Clear Data Solutions
+  prefix: cds
+  option_value_prefix: 71500
+
+solution:
+  unique_name: CDS_Marketplace_Core
+  friendly_name: CDS Governance-First Marketplace Core
+  version: "1.0.0.0"
+
+extended_standard_tables:
+  - logical_name: product
+    attributes:
+      - schema_name: cds_catalog_status
+        display_name: Catalog Status
+        type: Picklist
+        options:
+          - { value: 715000000, label: Active }
+          - { value: 715000001, label: In-Progress }
+          - { value: 715000002, label: Under Construction }
+          - { value: 715000003, label: Coming Soon }
+      - schema_name: cds_provisioning_type
+        display_name: Provisioning Type
+        type: Picklist
+        options:
+          - { value: 715000000, label: Automated_Data }
+          - { value: 715000001, label: Automated_Infra }
+          - { value: 715000002, label: Human_Service }
+          - { value: 715000003, label: Hybrid }
+      - schema_name: cds_default_isolation_tier
+        display_name: Default Isolation Tier
+        type: Picklist
+        options:
+          - { value: 715000000, label: Tier_1_Logical }
+          - { value: 715000001, label: Tier_2_Workspace }
+          - { value: 715000002, label: Tier_3_Client_Tenant }
+      - schema_name: cds_syndication_scope
+        display_name: Syndication Scope
+        type: Picklist
+        options:
+          - { value: 715000000, label: Internal_Only }
+          - { value: 715000001, label: Partner_Channel }
+          - { value: 715000002, label: Public_Marketplace }
+
+  - logical_name: account
+    attributes:
+      - schema_name: cds_account_type
+        display_name: CDS Account Type
+        type: Picklist
+        options:
+          - { value: 715000000, label: External_Client }
+          - { value: 715000001, label: Internal_BU }
+          - { value: 715000002, label: Referral_Partner }
+          - { value: 715000003, label: Subcontractor_Vendor }
+      - schema_name: cds_referral_code
+        display_name: Partner Referral Code
+        type: String
+        max_length: 50
+ 
+custom_tables:
+  - schema_name: cds_client_environment
+    display_name: Client Environment
+    plural_name: Client Environments
+    description: Isolated client execution boundary across Tier 1, Tier 2, and Tier 3.
+    primary_name_col: cds_environment_name
+    attributes:
+      - { schema_name: cds_environment_name, display_name: Environment Name, type: String, max_length: 150, is_primary: true }
+      - { schema_name: cds_isolation_tier, display_name: Isolation Tier, type: String, max_length: 50 }
+      - { schema_name: cds_cloud_provider, display_name: Cloud Provider, type: String, max_length: 30 }
+      - { schema_name: cds_workspace_url, display_name: Workspace URL, type: String, max_length: 300 }
+      - { schema_name: cds_uc_catalog_name, display_name: Unity Catalog Name, type: String, max_length: 120 }
+      - { schema_name: cds_external_location_uri, display_name: External Location URI, type: String, max_length: 500 }
+      - { schema_name: cds_provisioning_status, display_name: Provisioning Status, type: String, max_length: 50 }
+
+  - schema_name: cds_source_connection
+    display_name: Source Connection
+    plural_name: Source Connections
+    description: Cloud storage, Unity Catalog Volume, or Databricks Marketplace connection metadata.
+    primary_name_col: cds_connection_code
+    attributes:
+      - { schema_name: cds_connection_code, display_name: Connection Code, type: String, max_length: 120, is_primary: true }
+      - { schema_name: cds_source_type, display_name: Source Type, type: String, max_length: 50 }
+      - { schema_name: cds_base_uri, display_name: Base URI, type: String, max_length: 500 }
+      - { schema_name: cds_credential_secret_key, display_name: Secret Key Name, type: String, max_length: 150 }
+      - { schema_name: cds_is_active, display_name: Is Active, type: Boolean }
+
+  - schema_name: cds_dataflow_spec
+    display_name: Dataflow Spec
+    plural_name: Dataflow Specs
+    description: Medallion layer pipeline specification for Bronze, Silver, and Gold DLT generation.
+    primary_name_col: cds_flow_code
+    attributes:
+      - { schema_name: cds_flow_code, display_name: Flow Code, type: String, max_length: 150, is_primary: true }
+      - { schema_name: cds_domain, display_name: Business Domain, type: String, max_length: 80 }
+      - { schema_name: cds_medallion_layer, display_name: Medallion Layer, type: String, max_length: 30 }
+      - { schema_name: cds_file_format, display_name: File Format, type: String, max_length: 30 }
+      - { schema_name: cds_autoloader_options_json, display_name: Auto Loader Options JSON, type: Memo, max_length: 10000 }
+      - { schema_name: cds_write_mode, display_name: Write Mode, type: String, max_length: 40 }
+      - { schema_name: cds_primary_keys_json, display_name: Primary Keys JSON, type: Memo, max_length: 2000 }
+      - { schema_name: cds_sequence_col, display_name: Sequence Column, type: String, max_length: 100 }
+
+  - schema_name: cds_dq_rule
+    display_name: DQ Expectation Rule
+    plural_name: DQ Expectation Rules
+    description: Declarative DLT data quality expectations decoupled from pipeline code.
+    primary_name_col: cds_rule_name
+    attributes:
+      - { schema_name: cds_rule_name, display_name: Rule Name, type: String, max_length: 150, is_primary: true }
+      - { schema_name: cds_sql_constraint, display_name: SQL Constraint, type: Memo, max_length: 4000 }
+      - { schema_name: cds_violation_action, display_name: Violation Action, type: String, max_length: 30 }
+      - { schema_name: cds_is_active, display_name: Is Active, type: Boolean }
+
+  - schema_name: cds_column_governance
+    display_name: Column Governance Rule
+    plural_name: Column Governance Rules
+    description: PII classification tags, Unity Catalog column masks, and authorized groups.
+    primary_name_col: cds_governance_code
+    attributes:
+      - { schema_name: cds_governance_code, display_name: Governance Code, type: String, max_length: 150, is_primary: true }
+      - { schema_name: cds_column_name, display_name: Column Name, type: String, max_length: 120 }
+      - { schema_name: cds_pii_tag, display_name: PII Classification Tag, type: String, max_length: 50 }
+      - { schema_name: cds_masking_strategy, display_name: Masking Strategy, type: String, max_length: 50 }
+      - { schema_name: cds_uc_mask_udf, display_name: UC Mask UDF Name, type: String, max_length: 200 }
+      - { schema_name: cds_authorized_groups_json, display_name: Authorized Groups JSON, type: Memo, max_length: 4000 }
+
+  - schema_name: cds_schema_registry
+    display_name: Schema Registry Entry
+    plural_name: Schema Registry Entries
+    description: Auto-discovered columns from unknown sources awaiting Silver mapping approval.
+    primary_name_col: cds_discovery_key
+    attributes:
+      - { schema_name: cds_discovery_key, display_name: Discovery Key, type: String, max_length: 200, is_primary: true }
+      - { schema_name: cds_source_col_name, display_name: Source Column Name, type: String, max_length: 150 }
+      - { schema_name: cds_inferred_type, display_name: Inferred Data Type, type: String, max_length: 50 }
+      - { schema_name: cds_sample_values_json, display_name: Sample Values JSON, type: Memo, max_length: 4000 }
+      - { schema_name: cds_target_col_name, display_name: Target Column Name, type: String, max_length: 150 }
+      - { schema_name: cds_target_type, display_name: Target Data Type, type: String, max_length: 50 }
+      - { schema_name: cds_mapping_status, display_name: Mapping Status, type: String, max_length: 30 }
+
+  - schema_name: cds_partner_commission
+    display_name: Partner Commission
+    plural_name: Partner Commissions
+    description: Tracks referral partner fees and payout statuses per marketplace order.
+    primary_name_col: cds_commission_ref
+    attributes:
+      - { schema_name: cds_commission_ref, display_name: Commission Reference, type: String, max_length: 120, is_primary: true }
+      - { schema_name: cds_commission_pct, display_name: Commission Percentage, type: Decimal }
+      - { schema_name: cds_payout_amount, display_name: Payout Amount, type: Decimal }
+      - { schema_name: cds_payout_status, display_name: Payout Status, type: String, max_length: 40 }
+
+  - schema_name: cds_product_review
+    display_name: Product Review
+    plural_name: Product Reviews
+    description: Verified buyer ratings and SLA feedback for internal and external marketplace SKUs.
+    primary_name_col: cds_review_title
+    attributes:
+      - { schema_name: cds_review_title, display_name: Review Title, type: String, max_length: 150, is_primary: true }
+      - { schema_name: cds_rating_score, display_name: Rating Score (1-5), type: Integer }
+      - { schema_name: cds_sla_met, display_name: SLA Met, type: Boolean }
+      - { schema_name: cds_review_comment, display_name: Review Comment, type: Memo, max_length: 4000 }
+
+relationships:
+  - schema_name: cds_account_client_environments
+    parent_entity: account
+    child_entity: cds_client_environment
+    lookup_schema_name: cds_client_account_id
+    lookup_display_name: Client Account
+  - schema_name: cds_salesorder_client_environments
+    parent_entity: salesorder
+    child_entity: cds_client_environment
+    lookup_schema_name: cds_originating_order_id
+    lookup_display_name: Originating Order
+  - schema_name: cds_env_source_connections
+    parent_entity: cds_client_environment
+    child_entity: cds_source_connection
+    lookup_schema_name: cds_client_environment_id
+    lookup_display_name: Client Environment
+  - schema_name: cds_conn_dataflow_specs
+    parent_entity: cds_source_connection
+    child_entity: cds_dataflow_spec
+    lookup_schema_name: cds_source_connection_id
+    lookup_display_name: Source Connection
+  - schema_name: cds_flow_dq_rules
+    parent_entity: cds_dataflow_spec
+    child_entity: cds_dq_rule
+    lookup_schema_name: cds_dataflow_spec_id
+    lookup_display_name: Dataflow Spec
+  - schema_name: cds_flow_column_governance
+    parent_entity: cds_dataflow_spec
+    child_entity: cds_column_governance
+    lookup_schema_name: cds_dataflow_spec_id
+    lookup_display_name: Dataflow Spec
+  - schema_name: cds_flow_schema_registry
+    parent_entity: cds_dataflow_spec
+    child_entity: cds_schema_registry
+    lookup_schema_name: cds_dataflow_spec_id
+    lookup_display_name: Dataflow Spec
+  - schema_name: cds_partner_commissions_account
+    parent_entity: account
+    child_entity: cds_partner_commission
+    lookup_schema_name: cds_partner_account_id
+    lookup_display_name: Partner Account
+  - schema_name: cds_product_reviews_product
+    parent_entity: product
+    child_entity: cds_product_review
+    lookup_schema_name: cds_product_id
+    lookup_display_name: Marketplace Product

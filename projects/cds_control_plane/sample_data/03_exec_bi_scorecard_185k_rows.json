@@ -1,0 +1,19 @@
+{
+  "dataset_name": "Q4_Executive_Scorecard_KPIs",
+  "refresh_cadence": "Daily",
+  "row_count": 185000,
+  "kpis": [
+    {
+      "region": "North America",
+      "revenue_usd": 4250000,
+      "margin_pct": 38.4,
+      "current_bi_cost_usd": 2800
+    },
+    {
+      "region": "EMEA",
+      "revenue_usd": 3180000,
+      "margin_pct": 35.9,
+      "current_bi_cost_usd": 2400
+    }
+  ]
+}

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDS Partner Portal • GovernanceFirst™ Co-Sell & Onboarding</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <!-- Sticky Top Navigation Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigatePartnerPage(1)">
+        <div class="h-9 w-9 rounded-lg bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300 font-bold">CDS</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-semibold tracking-tight">CDS Partner &amp; Co-Sell Portal</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">GovernanceFirst™</span>
+          </div>
+          <p class="text-xs text-slate-400">Day-1 Client Value • Performance-Scaled Commissions • Multi-Cloud Syndication</p>
+        </div>
+      </div>
+
+      <!-- Two-Page Step Indicator -->
+      <nav class="hidden md:flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-full p-1 text-xs">
+        <button id="pNav1" onclick="navigatePartnerPage(1)" class="px-3.5 py-1 rounded-full font-semibold bg-indigo-500 text-white transition">
+          1. Day-1 Client &amp; Partner Value
+        </button>
+        <button id="pNav2" onclick="gatedPartnerContinue()" class="px-3.5 py-1 rounded-full font-medium text-slate-400 hover:text-white transition">
+          2. Fast-Track Onboarding &amp; Link
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="/ui" class="text-xs px-3.5 py-1.5 rounded-md border border-slate-700 text-slate-200 hover:bg-slate-800">← Client Storefront</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 1: PARTNER VALUE PROPOSITION & DAY-1 CLIENT IMPACT               -->
+  <!-- ===================================================================== -->
+  <main id="partnerPage1" class="max-w-6xl mx-auto px-6 py-10 space-y-10">
+    <!-- Hero Banner -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-slate-800 rounded-2xl p-8 md:p-10 shadow-2xl space-y-5">
+      <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-300 bg-indigo-500/15 border border-indigo-400/30 px-3 py-1 rounded-full">
+        <span id="pHeroEyebrow">Clear Data Solutions Partner Ecosystem</span>
+      </div>
+      <h2 id="pHeroTitle" class="text-3xl md:text-4xl font-bold tracking-tight text-white">
+        Deliver Enterprise-Governed Data Products to Your Clients in 21 Days—Not 9 Months
+      </h2>
+      <p id="pHeroSubtitle" class="text-slate-300 text-base leading-relaxed max-w-4xl">
+        Equip your team on day one with CFO-ready CBA/ROI models, automated Unity Catalog PII governance, and hard cost-control guardrails—turning stalled client evaluations into fast, recurring revenue.
+      </p>
+
+      <!-- Day-1 Client Initiation Advantage Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs font-semibold text-emerald-300">On First Client Call</div>
+          <div class="text-lg font-bold text-white mt-0.5">$0 Feasibility Study Friction</div>
+          <p class="text-xs text-slate-400 mt-1">Share live CBA/ROI, licensing caps &amp; compliance proof immediately—no 3-month discovery bottleneck.</p>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs font-semibold text-indigo-300">Time to Production</div>
+          <div class="text-lg font-bold text-white mt-0.5">14–21 Days Turnkey</div>
+          <p class="text-xs text-slate-400 mt-1">Pre-built Unity Catalog PII masks, SLA contracts &amp; 30-60-90 day rollout playbooks ready out of the box.</p>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs font-semibold text-amber-300">Partner Economics</div>
+          <div class="text-lg font-bold text-white mt-0.5">Min. 20% Commission • Scales With Production</div>
+          <p class="text-xs text-slate-400 mt-1">Guaranteed 20% baseline recurring commission with higher percentage tiers unlocked by production volume, plus services pull-through. <strong class="text-amber-300">Scale your revenue by configuring your own team or marketplace inside CDS.</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Partner Value Pillars -->
+    <section class="space-y-5">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Why Partners Standardize on Clear Data Solutions</span>
+        <h3 class="text-xl md:text-2xl font-bold text-white mt-1">
+          How You Deliver Immediate Value to Clients From the Very First Initiation
+        </h3>
+      </div>
+      <div id="partnerPillarsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Interactive Partner Revenue & Client-Impact Simulator -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-6 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Interactive Partner &amp; Client Value Modeler</span>
+          <h3 class="text-xl font-bold text-white mt-0.5">Model Your Production-Scaled Commission &amp; Client TCO Savings</h3>
+          <p class="text-xs text-slate-400 mt-1">Minimum commission of <strong>20%</strong> — higher percentage tiers automatically unlock as your annual production volume grows.</p>
+        </div>
+        <div class="flex flex-wrap gap-4 text-xs">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 space-y-1">
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-400">Client Deployments / Yr:</span>
+              <span id="dealsCountLabel" class="font-mono font-bold text-indigo-300">4 Clients</span>
+            </div>
+            <input id="dealsSlider" type="range" min="1" max="20" step="1" value="4" oninput="recalcPartnerSim()" class="w-44 accent-indigo-400 cursor-pointer" />
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 space-y-1">
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-400">Avg. Annual Subscription:</span>
+              <span id="acvLabel" class="font-mono font-bold text-emerald-300">$54,000</span>
+            </div>
+            <input id="acvSlider" type="range" min="24000" max="150000" step="6000" value="54000" oninput="recalcPartnerSim()" class="w-44 accent-emerald-400 cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-5">
+          <div class="text-xs uppercase text-slate-400">Client Feasibility &amp; Build Cost Avoided</div>
+          <div id="simClientSavings" class="text-2xl font-bold text-emerald-300 mt-1">$1,540,000 / yr</div>
+          <p class="text-xs text-slate-400 mt-1">Combined client engineering &amp; compliance prep saved across your portfolio.</p>
+        </div>
+        <div class="bg-slate-950 border border-indigo-500/30 rounded-xl p-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs uppercase text-slate-400">Your Recurring Partner Commission</span>
+            <span id="simCommissionTierBadge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">20% Base Tier</span>
+          </div>
+          <div id="simPartnerCommission" class="text-2xl font-bold text-indigo-300 mt-1">$43,200 / yr</div>
+          <p class="text-xs text-slate-400 mt-1">Minimum 20% baseline; higher percentage available depending on production volume.</p>
+        </div>
+        <div class="bg-slate-950 border border-amber-500/30 rounded-xl p-5">
+          <div class="text-xs uppercase text-slate-400">Estimated Advisory &amp; Delivery Pull-Through</div>
+          <div id="simServicesPull" class="text-2xl font-bold text-amber-300 mt-1">$345,600 / yr</div>
+          <p class="text-xs text-slate-400 mt-1">High-margin implementation, BI &amp; governance integration services.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Page 1 -> Page 2 Continue Action Bar -->
+    <section class="bg-slate-900 border border-indigo-500/35 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
+      <div class="space-y-1.5 max-w-2xl">
+        <h4 class="text-lg font-bold text-white">Ready to activate your Partner Co-Sell Link &amp; Client Initiation Kit?</h4>
+        <p class="text-sm text-slate-300">
+          Continue to select your partner track, register your organization in Dataverse, and immediately generate a trackable client storefront link.
+        </p>
+      </div>
+      <button onclick="gatedPartnerContinue()" class="shrink-0 px-6 py-3.5 rounded-xl bg-indigo-500 text-white font-bold text-sm hover:bg-indigo-400 shadow-lg shadow-indigo-500/25 transition flex items-center gap-2">
+        <span>Continue...</span>
+        <span>→</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 2: PARTNER TRACK SELECTION & FAST-TRACK ONBOARDING               -->
+  <!-- ===================================================================== -->
+  <main id="partnerPage2" class="hidden max-w-6xl mx-auto px-6 py-8 space-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <button onclick="navigatePartnerPage(1)" class="text-xs px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 flex items-center gap-1.5">
+        <span>←</span>
+        <span>Back to Partner Value Overview</span>
+      </button>
+      <span class="text-xs text-slate-400">Step 2 of 2 • Partner Track &amp; Co-Sell Attribution Activation</span>
+    </div>
+
+    <!-- Partner Track Cards -->
+    <section class="space-y-4">
+      <div>
+        <span class="text-xs uppercase tracking-wider text-indigo-400 font-semibold">1. Choose Your Partnership Model</span>
+        <h2 class="text-2xl font-bold text-white mt-1">Select the track that matches how you engage enterprise clients</h2>
+      </div>
+      <div id="partnerTracksGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Onboarding Registration Form -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl space-y-6">
+      <div>
+        <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">2. Instant Co-Sell Registration</span>
+        <h3 class="text-xl font-bold text-white mt-1">Activate your partner profile &amp; generate your client initiation link</h3>
+      </div>
+
+      <form id="partnerOnboardForm" onsubmit="submitPartnerForm(event)" class="space-y-4 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Partner Organization Name *</label>
+            <input name="organization_name" required placeholder="e.g., Apex Cloud Advisory" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Selected Partnership Track *</label>
+            <select id="trackSelect" name="partner_track" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5">
+              <option value="systems-integrator">Systems Integrator &amp; Advisory Partner (SI)</option>
+              <option value="isv-publisher">Data Product &amp; AI Accelerator Publisher (ISV)</option>
+              <option value="cloud-field-cosell">Cloud Field &amp; Marketplace Co-Sell Rep</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Your Full Name *</label>
+            <input name="contact_name" required placeholder="Alex Rivera" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Work Email *</label>
+            <input name="contact_email" type="email" required placeholder="alex@partnerfirm.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Primary Cloud Ecosystem *</label>
+            <select name="primary_ecosystem" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5">
+              <option value="Databricks & Unity Catalog">Databricks &amp; Unity Catalog</option>
+              <option value="Microsoft Azure & Fabric">Microsoft Azure &amp; Fabric</option>
+              <option value="AWS & Multi-Cloud">AWS &amp; Multi-Cloud</option>
+              <option value="Power Platform & Dynamics 365">Power Platform &amp; Dynamics 365</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Primary Client Vertical(s)</label>
+            <input name="target_industry" placeholder="e.g., Energy & Utilities, Financial Services, Healthcare" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Optional: First Client Opportunity / Use Case</label>
+            <input name="first_client_opportunity" placeholder="e.g., Regional utility looking for NERC-CIP telemetry governance" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400 transition">
+            Activate Partner Profile &amp; Generate Client Link →
+          </button>
+        </div>
+      </form>
+
+      <!-- Live Activation Result Card -->
+      <div id="activationResultBox" class="hidden bg-slate-950 border border-emerald-500/40 rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Partner Profile Registered in Dataverse</span>
+            <h4 id="actOrgTitle" class="text-xl font-bold text-white mt-0.5"></h4>
+          </div>
+          <span id="actBadge" class="text-xs px-3 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-semibold"></span>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-semibold text-amber-300">Your Instant Co-Sell Client Initiation URL (Attribution Locked):</div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input id="actReferralUrl" readonly class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-xs text-emerald-300" />
+            <button type="button" onclick="copyReferralUrl()" class="px-4 py-2 rounded-lg bg-indigo-500 text-white text-xs font-semibold hover:bg-indigo-400">
+              Copy &amp; Preview Client View
+            </button>
+          </div>
+        </div>
+
+        <div id="actStepsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PARTNER_SESSION_ID = (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+    let PARTNER_DATA = null;
+
+    const P_ICONS = {
+      'sparkles': '✨',
+      'shield': '🛡️',
+      'trending-up': '📈',
+      'lock': '🔒',
+      'layers': '🧱',
+      'users': '🤝',
+    };
+
+
+    function gatedPartnerContinue() {
+      try {
+        if (sessionStorage.getItem('cds_visitor_profile')) {
+          navigatePartnerPage(2);
+          return;
+        }
+      } catch (e) {}
+      document.getElementById('partnerGateModal').classList.remove('hidden');
+    }
+
+    async function submitPartnerGate(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.session_id = PARTNER_SESSION_ID;
+      body.cta_source = 'Partner Portal Continue Button';
+      const res = await fetch('/v1/discover/cta-capture', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) return alert('Could not verify partner contact.');
+      const data = await res.json();
+      try {
+        sessionStorage.setItem('cds_visitor_profile', JSON.stringify({ ...data.profile, lead_id: data.lead_id }));
+      } catch (err) {}
+      const form = document.getElementById('partnerOnboardForm');
+      if (form) {
+        if (form.organization_name) form.organization_name.value = body.company;
+        if (form.contact_name) form.contact_name.value = body.full_name;
+        if (form.contact_email) form.contact_email.value = body.email;
+      }
+      document.getElementById('partnerGateModal').classList.add('hidden');
+      navigatePartnerPage(2);
+    }
+
+    function navigatePartnerPage(num) {
+      const p1 = document.getElementById('partnerPage1');
+      const p2 = document.getElementById('partnerPage2');
+      const n1 = document.getElementById('pNav1');
+      const n2 = document.getElementById('pNav2');
+      if (num === 2) {
+        p1.classList.add('hidden');
+        p2.classList.remove('hidden');
+        n2.className = 'px-3.5 py-1 rounded-full font-semibold bg-indigo-500 text-white transition';
+        n1.className = 'px-3.5 py-1 rounded-full font-medium text-slate-400 hover:text-white transition';
+      } else {
+        p2.classList.add('hidden');
+        p1.classList.remove('hidden');
+        n1.className = 'px-3.5 py-1 rounded-full font-semibold bg-indigo-500 text-white transition';
+        n2.className = 'px-3.5 py-1 rounded-full font-medium text-slate-400 hover:text-white transition';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectTrack(slug) {
+      document.getElementById('trackSelect').value = slug;
+      document.querySelectorAll('.track-card').forEach(el => {
+        const isSel = el.getAttribute('data-slug') === slug;
+        el.className = isSel
+          ? 'track-card bg-slate-900 border-2 border-indigo-400 rounded-2xl p-6 space-y-3 cursor-pointer transition'
+          : 'track-card bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3 cursor-pointer hover:border-slate-700 transition';
+      });
+    }
+
+    function recalcPartnerSim() {
+      const deals = parseInt(document.getElementById('dealsSlider').value, 10) || 4;
+      const acv = parseInt(document.getElementById('acvSlider').value, 10) || 54000;
+      document.getElementById('dealsCountLabel').textContent = `${deals} Client${deals > 1 ? 's' : ''}`;
+      document.getElementById('acvLabel').textContent = '$' + acv.toLocaleString('en-US');
+
+      const totalProductionArr = deals * acv;
+      let rate = 0.20;
+      let tierLabel = '20% Min. Base Tier';
+      if (totalProductionArr >= 750000) {
+        rate = 0.30;
+        tierLabel = '30% Premier Production Tier';
+      } else if (totalProductionArr >= 300000) {
+        rate = 0.25;
+        tierLabel = '25% Growth Production Tier';
+      }
+
+      const clientSavings = deals * 385000;
+      const commission = totalProductionArr * rate;
+      const servicesPull = totalProductionArr * 1.60;
+
+      document.getElementById('simClientSavings').textContent = '$' + Math.round(clientSavings).toLocaleString('en-US') + ' / yr';
+      document.getElementById('simCommissionTierBadge').textContent = tierLabel;
+      document.getElementById('simPartnerCommission').textContent = '$' + Math.round(commission).toLocaleString('en-US') + ' / yr';
+      document.getElementById('simServicesPull').textContent = '$' + Math.round(servicesPull).toLocaleString('en-US') + ' / yr';
+    }
+
+    async function initPartnerPortal() {
+      const res = await fetch('/v1/partners/value-props');
+      PARTNER_DATA = await res.json();
+
+      document.getElementById('pHeroEyebrow').textContent = PARTNER_DATA.hero.eyebrow;
+      document.getElementById('pHeroTitle').textContent = PARTNER_DATA.hero.title;
+      document.getElementById('pHeroSubtitle').textContent = PARTNER_DATA.hero.subtitle;
+
+      document.getElementById('partnerPillarsGrid').innerHTML = PARTNER_DATA.pillars.map(p => `
+        <article class="bg-slate-900/95 border border-slate-800 rounded-xl p-5 space-y-2.5 hover:border-indigo-400/50 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-indigo-300">${p.category}</span>
+            <span class="text-lg">${P_ICONS[p.icon] || '✨'}</span>
+          </div>
+          <h4 class="text-base font-bold text-white">${p.title}</h4>
+          <p class="text-xs text-slate-300 leading-relaxed">${p.summary}</p>
+        </article>
+      `).join('');
+
+      document.getElementById('partnerTracksGrid').innerHTML = PARTNER_DATA.tracks.map((t, idx) => `
+        <article onclick="selectTrack('${t.slug}')" data-slug="${t.slug}" class="track-card bg-slate-900 ${idx === 1 ? 'border-2 border-indigo-400' : 'border border-slate-800'} rounded-2xl p-6 space-y-3 cursor-pointer transition">
+          <span class="inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">${t.badge}</span>
+          <h3 class="text-base font-bold text-white">${t.name}</h3>
+          <p class="text-xs text-slate-300 leading-relaxed"><strong>Day-1 Client Hook:</strong> ${t.client_value_hook}</p>
+          <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-400 pt-1">
+            ${t.deliverables.map(d => `<li>${d}</li>`).join('')}
+          </ul>
+        </article>
+      `).join('');
+
+      recalcPartnerSim();
+    }
+
+    async function submitPartnerForm(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.session_id = PARTNER_SESSION_ID;
+
+      const res = await fetch('/v1/partners/onboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        alert('Error submitting partner onboarding. Check server logs.');
+        return;
+      }
+      const data = await res.json();
+      const fullUrl = window.location.origin + data.cosell_referral_path;
+
+      document.getElementById('actOrgTitle').textContent = `${data.organization_name} (${data.partner_id})`;
+      document.getElementById('actBadge').textContent = `${data.track} • ${data.commission_summary}`;
+      document.getElementById('actReferralUrl').value = fullUrl;
+      document.getElementById('actStepsGrid').innerHTML = data.next_steps.map(s => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-1">
+          <div class="text-[11px] font-mono text-emerald-300">Step ${s.step} • ${s.window}</div>
+          <div class="text-sm font-bold text-white">${s.title}</div>
+          <p class="text-xs text-slate-400 leading-relaxed">${s.detail}</p>
+        </div>
+      `).join('');
+
+      const box = document.getElementById('activationResultBox');
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function copyReferralUrl() {
+      const input = document.getElementById('actReferralUrl');
+      input.select();
+      navigator.clipboard?.writeText(input.value);
+      window.open(input.value, '_blank');
+    }
+
+    initPartnerPortal();
+  </script>
+
+
+  <!-- Partner Portal CTA Verification Modal -->
+  <div id="partnerGateModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">Partner Portal Verification</span>
+          <h3 class="text-lg font-bold text-white mt-0.5">Verify Your Partner Contact to Continue</h3>
+          <p class="text-xs text-slate-300 mt-1">Persists your partner inquiry into Dynamics 365 CRM before unlocking track selection and co-sell link generation.</p>
+        </div>
+        <button onclick="document.getElementById('partnerGateModal').classList.add('hidden')" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <form onsubmit="submitPartnerGate(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Full Name *</label>
+          <input name="full_name" required placeholder="Alex Rivera" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Work Email *</label>
+          <input name="email" type="email" required placeholder="alex@partnerfirm.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Partner Organization *</label>
+          <input name="company" required placeholder="Apex Cloud Advisory" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Role / Title *</label>
+          <input name="job_title" required placeholder="Partner Alliance Director" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('partnerGateModal').classList.add('hidden')" class="px-3.5 py-2 rounded-lg border border-slate-700 text-slate-300 text-xs">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-indigo-500 text-white font-bold text-xs hover:bg-indigo-400">Continue to Onboarding →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Partner Portal Footer -->
+  <footer class="border-t border-slate-900 bg-slate-950/80 mt-16 py-8 text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div>© 2026 Clear Data Solutions Inc. (ClearDataSolutionsInc.net) • Partner Ecosystem</div>
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-sky-500/25 text-slate-300 shadow-sm">
+        <span class="h-2 w-2 rounded-full bg-sky-400 animate-pulse"></span>
+        <span class="text-[11px] tracking-wide text-slate-400">Architected &amp; Powered by</span>
+        <span class="text-[11px] font-semibold text-sky-300 tracking-tight">Microsoft Dynamics 365</span>
+      </div>
+      <div>
+        <a href="/" class="hover:text-slate-300 transition">Client Storefront</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

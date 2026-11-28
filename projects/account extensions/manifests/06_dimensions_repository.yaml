@@ -1,0 +1,108 @@
+publisher:
+  unique_name: cleardatasolutions
+  friendly_name: Clear Data Solutions
+  prefix: cds
+  option_value_prefix: 71500
+
+solution:
+  unique_name: CDS_Marketplace_Core
+  friendly_name: CDS Governance-First Marketplace Core
+  version: 1.0.6.0
+
+custom_tables:
+  - schema_name: cds_dimension_header
+    display_name: Governance-First Dimension Header
+    plural_name: Governance-First Dimension Headers
+    description: Master repository of Governance-First dimensions (Governance, CBA, ROI, Licensing & Cost Control, Project Planning, Audit Lineage, Tenant Isolation).
+    attributes:
+      - schema_name: cds_name
+        display_name: Dimension Title
+        type: String
+        max_length: 180
+        is_primary: true
+      - schema_name: cds_slug
+        display_name: Slug
+        type: String
+        max_length: 80
+      - schema_name: cds_category
+        display_name: Dimension Category
+        type: Picklist
+        options:
+          - label: Data Governance & Trust
+            value: 715000000
+          - label: CBA & Value Realization (ROI)
+            value: 715000001
+          - label: Licensing Terms & Cost Control
+            value: 715000002
+          - label: Project Planning & Execution
+            value: 715000003
+      - schema_name: cds_icon_slug
+        display_name: Icon Slug
+        type: String
+        max_length: 60
+      - schema_name: cds_summary_html
+        display_name: Paradigm Overview HTML
+        type: Memo
+        max_length: 6000
+      - schema_name: cds_default_playbook_html
+        display_name: Default Market Playbook HTML
+        type: Memo
+        max_length: 10000
+      - schema_name: cds_display_order
+        display_name: Display Order
+        type: Integer
+      - schema_name: cds_is_active
+        display_name: Is Active
+        type: Boolean
+
+  - schema_name: cds_dimension_detail
+    display_name: Governance-First Dimension Detail
+    plural_name: Governance-First Dimension Details
+    description: Detail line items per Dimension Header and Product covering CBA/ROI metrics, licensing fees, cost guardrails, project milestones, and market-language governance controls.
+    attributes:
+      - schema_name: cds_name
+        display_name: Detail Line Title
+        type: String
+        max_length: 200
+        is_primary: true
+      - schema_name: cds_detail_key
+        display_name: Detail Key
+        type: String
+        max_length: 100
+      - schema_name: cds_metric_badge
+        display_name: Metric / Fee Badge
+        type: String
+        max_length: 120
+      - schema_name: cds_numeric_value
+        display_name: Numeric Benchmark Value
+        type: Decimal
+        precision: 2
+      - schema_name: cds_body_html
+        display_name: Market-Language Detail HTML
+        type: Memo
+        max_length: 10000
+      - schema_name: cds_metadata_json
+        display_name: Structured Calculator / Plan JSON
+        type: Memo
+        max_length: 10000
+      - schema_name: cds_display_order
+        display_name: Display Order
+        type: Integer
+      - schema_name: cds_is_active
+        display_name: Is Active
+        type: Boolean
+
+relationships:
+  - schema_name: cds_header_dimension_details
+    parent_entity: cds_dimension_header
+    child_entity: cds_dimension_detail
+    lookup_schema_name: cds_dimension_header_id
+    lookup_display_name: Dimension Header
+
+  - schema_name: cds_product_dimension_details
+    parent_entity: product
+    child_entity: cds_dimension_detail
+    lookup_schema_name: cds_product_id
+    lookup_display_name: Marketplace Product
+
+extended_standard_tables: []

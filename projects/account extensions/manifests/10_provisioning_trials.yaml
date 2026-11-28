@@ -1,0 +1,92 @@
+publisher:
+  unique_name: cleardatasolutions
+  friendly_name: Clear Data Solutions
+  prefix: cds
+  option_value_prefix: 71500
+
+solution:
+  unique_name: CDS_Marketplace_Core
+  friendly_name: CDS Governance-First Marketplace Core
+  version: 1.0.10.0
+
+custom_tables:
+  - schema_name: cds_environment_provision
+    display_name: Environment & Trial Provisioning
+    plural_name: Environment & Trial Provisions
+    description: Infrastructure-as-Data (I-A-D) governed trial & subscription provisioning records enforcing client-funded compute (BYOC Delta Sharing or Written Subscription Authorization) and automatic trial-to-paid conversion.
+    attributes:
+      - schema_name: cds_name
+        display_name: Provisioning Reference
+        type: String
+        max_length: 150
+        is_primary: true
+      - schema_name: cds_product_sku
+        display_name: Product SKU
+        type: String
+        max_length: 100
+      - schema_name: cds_product_name
+        display_name: Product Name
+        type: String
+        max_length: 200
+      - schema_name: cds_visitor_name
+        display_name: Client Contact Name
+        type: String
+        max_length: 160
+      - schema_name: cds_visitor_email
+        display_name: Client Work Email
+        type: String
+        max_length: 200
+      - schema_name: cds_visitor_company
+        display_name: Client Organization
+        type: String
+        max_length: 200
+      - schema_name: cds_compute_ownership_mode
+        display_name: Compute Ownership Mode
+        type: String
+        max_length: 80
+      - schema_name: cds_client_workspace_or_sub_id
+        display_name: Client Workspace / Subscription ID
+        type: String
+        max_length: 250
+      - schema_name: cds_written_auth_granted
+        display_name: Written Deployment Authorization Granted
+        type: Boolean
+      - schema_name: cds_auto_convert_accepted
+        display_name: Auto-Convert Trial to Paid Accepted
+        type: Boolean
+      - schema_name: cds_trial_status
+        display_name: Trial & Subscription Status
+        type: String
+        max_length: 80
+      - schema_name: cds_trial_start_iso
+        display_name: Trial Start Date (ISO)
+        type: String
+        max_length: 40
+      - schema_name: cds_auto_convert_date_iso
+        display_name: Auto-Conversion Date (ISO)
+        type: String
+        max_length: 40
+      - schema_name: cds_annual_contract_value_usd
+        display_name: Annual Subscription Value (USD)
+        type: Integer
+        min_value: 0
+        max_value: 100000000
+      - schema_name: cds_scale_factor
+        display_name: Enterprise Scale Factor
+        type: String
+        max_length: 20
+      - schema_name: cds_target_cloud_label
+        display_name: Target Cloud Platform
+        type: String
+        max_length: 150
+      - schema_name: cds_delta_share_recipient_token
+        display_name: I-A-D Delta Share Recipient Token
+        type: String
+        max_length: 150
+      - schema_name: cds_crm_lead_id
+        display_name: Dynamics 365 Lead ID
+        type: String
+        max_length: 64
+
+relationships: []
+extended_standard_tables: []

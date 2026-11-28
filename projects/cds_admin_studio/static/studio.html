@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDS Control Plane Frontend Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <!-- Top Studio Header -->
+  <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 font-bold text-sm">
+          I-A-D
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight text-white">CDS Control Plane Frontend Studio</h1>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300">
+              Separate Python Workspace • API-Driven
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Visual Authoring, Dataverse I-A-D Configuration, Trial Lifecycle &amp; Contextual Test Scenarios
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 text-xs">
+        <span id="studioRoleBadge" class="px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 font-semibold">
+          Role: Resolving...
+        </span>
+        <a href="http://127.0.0.1:8000/ui" target="_blank" class="px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 font-semibold transition">
+          Open Prospect Storefront (/ui) ↗
+        </a>
+        <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1">
+          <span class="text-slate-400">Admin Email:</span>
+          <input id="studioAdminEmail" type="email" value="pierre@cleardatasolutionsinc.net" class="w-48 bg-transparent text-slate-100 font-mono focus:outline-none" />
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">Key:</span>
+          <input id="studioAdminKey" type="password" value="cds-operator-2026" class="w-28 bg-transparent text-slate-100 font-mono focus:outline-none" />
+          <button onclick="refreshAllStudioData()" class="px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold hover:bg-sky-400">
+            Connect
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-6 flex flex-wrap gap-1 border-t border-slate-800/80 pt-2 pb-2 text-xs">
+      <button onclick="switchTab('scenarios')" data-tab="scenarios" class="studio-tab px-3.5 py-1.5 rounded-lg font-semibold bg-sky-500 text-slate-950">
+        1. Contextual Test Scenarios &amp; Walkthroughs
+      </button>
+      <button onclick="switchTab('catalog')" data-tab="catalog" class="studio-tab px-3.5 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white">
+        2. Product Catalog &amp; Cohort Mapper
+      </button>
+      <button onclick="switchTab('iad')" data-tab="iad" class="studio-tab px-3.5 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white">
+        3. Dataverse I-A-D Tuner (Personas, Solutions &amp; Picklists)
+      </button>
+      <button onclick="switchTab('trials')" data-tab="trials" class="studio-tab px-3.5 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white">
+        4. Live Trials, CRM Leads &amp; Attribution
+      </button>
+      <button onclick="switchTab('rbac')" data-tab="rbac" class="studio-tab px-3.5 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white">
+        5. Admin RBAC Groups
+      </button>
+      <button onclick="switchTab('solutions')" data-tab="solutions" class="studio-tab px-3.5 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white">
+        6. Backend Solutions &amp; Blueprints
+      </button>
+      <button onclick="switchTab('docgate')" data-tab="docgate" class="studio-tab px-3.5 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white">
+        7. Document Gate &amp; Purview
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <!-- Connection Status & Live KPI Strip -->
+    <section id="kpiStrip" class="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-[11px] uppercase text-slate-400">Published Products</div>
+        <div id="kpiProducts" class="text-2xl font-bold text-emerald-300 mt-1">—</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-[11px] uppercase text-slate-400">Governed Trials</div>
+        <div id="kpiTrials" class="text-2xl font-bold text-sky-300 mt-1">—</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-[11px] uppercase text-slate-400">Active / Paid ARR</div>
+        <div id="kpiArr" class="text-2xl font-bold text-amber-300 mt-1">—</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-[11px] uppercase text-slate-400">I-A-D Metadata Rules</div>
+        <div id="kpiIad" class="text-2xl font-bold text-indigo-300 mt-1">—</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-[11px] uppercase text-slate-400">Recent Intent Signals</div>
+        <div id="kpiSignals" class="text-2xl font-bold text-white mt-1">—</div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: CONTEXTUAL TEST SCENARIOS & WALKTHROUGH GENERATOR            -->
+    <!-- =================================================================== -->
+    <section id="tab-scenarios" class="space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-sky-300 font-semibold">Self-Service QA &amp; Context Builder</span>
+            <h2 class="text-xl font-bold text-white mt-0.5">Generate Contextual End-to-End Test Scenarios</h2>
+            <p class="text-xs text-slate-300 mt-1">
+              Populate realistic enterprise scenarios (Dynamics 365 CRM Lead + Active 14-Day Trial + UTM Attribution Signal) with full business context so you can walk through the storefront and inspector independently.
+            </p>
+          </div>
+          <button onclick="runScenario('cleanup_all')" class="shrink-0 px-4 py-2 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-200 text-xs font-semibold hover:bg-rose-500/20">
+            Purge All Test Data (Production Cutover)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs pt-2">
+          <div>
+            <label class="block text-slate-400 mb-1">Test Evaluator Name</label>
+            <input id="scnVisitorName" value="Pierre Godard" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Test Evaluator Email</label>
+            <input id="scnVisitorEmail" value="pierre@cleardatasolutionsinc.net" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Organization</label>
+            <input id="scnVisitorCompany" value="Clear Data Solutions Inc." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+          <article class="bg-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="text-[11px] font-mono text-emerald-300">SCENARIO 1 • BYOC DELTA SHARE</span>
+              <h3 class="text-base font-bold text-white">Fortune 500 Grid Utility (SCADA &amp; NERC-CIP)</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                <strong>Context:</strong> VP of Grid Operations evaluating a 4.2M-row substation telemetry feed with SHA-256 meter ID masking, $54,000/yr ACV, and zero-copy BYOC binding on Azure Unity Catalog.
+              </p>
+            </div>
+            <button onclick="runScenario('energy_utility')" class="w-full py-2.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400">
+              Seed Scenario 1 (`TRIAL-SCN-GRID01`) →
+            </button>
+          </article>
+
+          <article class="bg-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="text-[11px] font-mono text-purple-300">SCENARIO 2 • ENTERPRISE AI GATEWAY</span>
+              <h3 class="text-base font-bold text-white">Multi-Cloud AI &amp; Zero-PII RAG Accelerator</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                <strong>Context:</strong> CISO &amp; VP Data deploying multi-model routing (Azure Foundry / AWS Bedrock / Vertex) with PII prompt redaction and hard per-agent token FinOps caps ($48,000/yr ACV).
+              </p>
+            </div>
+            <button onclick="runScenario('enterprise_ai')" class="w-full py-2.5 rounded-lg bg-purple-500 text-white font-bold text-xs hover:bg-purple-400">
+              Seed Scenario 2 (`TRIAL-SCN-AI02`) →
+            </button>
+          </article>
+
+          <article class="bg-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="text-[11px] font-mono text-amber-300">SCENARIO 3 • WRITTEN SUBSCRIPTION AUTH</span>
+              <h3 class="text-base font-bold text-white">CFO Legacy Oracle/SQL → Azure Fabric DW</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                <strong>Context:</strong> Budget Director migrating 3 on-prem SQL/Oracle warehouses into governed Microsoft Fabric / Synapse under explicit written subscription authorization ($48,000/yr ACV).
+              </p>
+            </div>
+            <button onclick="runScenario('cfo_azure_dw')" class="w-full py-2.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300">
+              Seed Scenario 3 (`TRIAL-SCN-AZ03`) →
+            </button>
+          </article>
+        </div>
+
+        <div id="scenarioResultBanner" class="hidden bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-4 text-xs text-emerald-200"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: PRODUCT CATALOG & COHORT INTENT MAPPER                       -->
+    <!-- =================================================================== -->
+    <section id="tab-catalog" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Create & Publish New Product -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">Publish New Marketplace Product</h3>
+          <form onsubmit="createAndPublishProduct(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-400 mb-1">Product SKU *</label>
+                <input name="sku" required placeholder="CDS-FINOPS-GUARD-V1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Version *</label>
+                <input name="version" value="1.0.0" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Development Hours (HRS) *</label>
+                <input name="development_hours" type="number" min="0" value="240" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-amber-200" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Engineering Labor Rate ($/hr)</label>
+                <input name="hourly_labor_rate_usd" type="number" min="0" value="165" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-sky-200" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Product Name *</label>
+              <input name="name" required placeholder="Multi-Cloud FinOps & Token Guardrail Pack" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Executive Summary *</label>
+              <input name="tooltip_summary" required placeholder="Automated query & token spend caps across Databricks, Fabric & Bedrock." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Governance &amp; Technical Details *</label>
+              <textarea name="tooltip_detail" rows="3" required placeholder="Enforces hard DBU/token quotas, PII column masking, and 7-year Dataverse audit lineage." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2"></textarea>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">
+              Create &amp; Publish to Dataverse →
+            </button>
+          </form>
+        </div>
+
+        <!-- Map Product to Cohort (Industry + Persona + Problem) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">Map Product to Buyer Cohort</h3>
+          <form onsubmit="createIntentMap(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Mapping Rule Name *</label>
+              <input name="name" required placeholder="Energy-VPGrid-FinOpsPack" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-400 mb-1">Product *</label>
+                <select id="mapProductSel" name="product_id" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2"></select>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Industry *</label>
+                <select id="mapIndustrySel" name="industry_id" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2"></select>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Buyer Persona *</label>
+                <select id="mapPersonaSel" name="persona_id" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2"></select>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Business Problem *</label>
+                <select id="mapProblemSel" name="problem_id" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2"></select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Tailored Cohort Value Proposition *</label>
+              <input name="tailored_value_prop" required placeholder="Eliminates storm-surge query overruns with hard FinOps caps & 3.8x ROI." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-lg bg-indigo-500 text-white font-bold hover:bg-indigo-400">
+              Save Cohort Mapping →
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Live Catalog Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+        <h3 class="text-base font-bold text-white">Live Dataverse Product Catalog</h3>
+        <div id="catalogTableContainer" class="overflow-x-auto text-xs"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: DATAVERSE I-A-D NO-CODE TUNER                                -->
+    <!-- =================================================================== -->
+    <section id="tab-iad" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-base font-bold text-white">Edit / Create I-A-D Metadata Rule</h3>
+          <p class="text-xs text-slate-400">
+            Tune persona scoring weights (`advisor_personas`), solution architectures (`advisor_solutions`), gate picklists (`gate_roles`, `gate_goals`), or storefront policies without touching Python.
+          </p>
+          <form onsubmit="saveIadConfig(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Config Key (`cds_name`) *</label>
+              <input id="iadCfgName" name="cds_name" required placeholder="adv_persona_ceo" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-400 mb-1">Domain (`cds_domain`) *</label>
+                <input id="iadCfgDomain" name="cds_domain" required placeholder="advisor_personas" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Display Order</label>
+                <input id="iadCfgOrder" name="cds_display_order" type="number" value="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Display Label (`cds_label`) *</label>
+              <input id="iadCfgLabel" name="cds_label" required placeholder="Chief Executive Officer (CEO / President)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Payload JSON (`cds_payload_json`) *</label>
+              <textarea id="iadCfgJson" name="payload" rows="7" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-[11px]">{
+  "slug": "ceo",
+  "weights": {
+    "roi_speed": 0.45,
+    "governance_trust": 0.25,
+    "cost_predictability": 0.15,
+    "bi_self_service": 0.15
+  }
+}</textarea>
+            </div>
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="text-[11px] font-semibold text-amber-300">Mandatory Supporting Documentation *</div>
+              <textarea id="iadDocJustification" required rows="2" placeholder="Business Justification (why this I-A-D rule change is required)..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+              <textarea id="iadDocBenefits" required rows="2" placeholder="Quantified Business Benefits (ROI, compliance, or UX impact)..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-sky-500 text-slate-950 font-bold hover:bg-sky-400">
+              Save Rule &amp; Log Justification →
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">Active Dataverse `cds_iad_configs` Records (Click to Edit)</h3>
+            <select id="iadDomainFilter" onchange="renderIadTable()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs">
+              <option value="ALL">All Domains</option>
+              <option value="advisor_personas">advisor_personas</option>
+              <option value="advisor_solutions">advisor_solutions</option>
+              <option value="gate_roles">gate_roles</option>
+              <option value="gate_goals">gate_goals</option>
+              <option value="policies">policies</option>
+              <option value="cloud_targets">cloud_targets</option>
+              <option value="visitor_drafts">visitor_drafts</option>
+            </select>
+          </div>
+          <div id="iadTableContainer" class="overflow-y-auto max-h-[540px] space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: LIVE TRIALS, CRM LEADS & ATTRIBUTION TELEMETRY               -->
+    <!-- =================================================================== -->
+    <section id="tab-trials" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Governed 14-Day Trials &amp; Auto-Converting Subscriptions</h3>
+          <button onclick="refreshAllStudioData()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-sky-300 hover:bg-slate-700">Refresh</button>
+        </div>
+        <div id="trialsTableContainer" class="overflow-x-auto text-xs"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <h3 class="text-base font-bold text-white">Recent Dynamics 365 CRM &amp; Intent Attribution Signals</h3>
+        <div id="signalsTableContainer" class="overflow-x-auto text-xs"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: TBL(UserID, UserGroup) & ADMIN RBAC GROUPS                   -->
+    <!-- =================================================================== -->
+    <section id="tab-rbac" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Assign UserID -> UserGroup -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-sky-300 font-semibold">TBL(UserID, UserGroup)</span>
+            <h3 class="text-lg font-bold text-white mt-0.5">Assign User to Admin Group</h3>
+            <p class="text-xs text-slate-400 mt-1">
+              Maps a work email (<code>UserID</code>) to a <code>GroupID</code> in Dataverse <code>cds_iad_configs</code> (<code>domain="admin_user_assignments"</code>).
+            </p>
+          </div>
+          <form onsubmit="assignUserGroup(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">UserID (Work Email) *</label>
+              <input id="rbacAssignUserId" type="email" required placeholder="empl_user2@cleardatasolutionsinc.net" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">UserGroup (GroupID) *</label>
+              <select id="rbacAssignGroupId" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2">
+                <option value="super_admin">super_admin — Super Admin (Global Admin)</option>
+                <option value="platform_admin">platform_admin — Platform Admin</option>
+                <option value="admin_user" selected>admin_user — Admin User (Internal Operator)</option>
+                <option value="restricted_admin">restricted_admin — Restricted Admin (Partner / Scoped)</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-sky-500 text-slate-950 font-bold hover:bg-sky-400">
+              Save TBL(UserID, UserGroup) Mapping →
+            </button>
+          </form>
+        </div>
+
+        <!-- Live UserID -> GroupID Table -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">Active User-to-Group Lookup Table (`admin_user_assignments`)</h3>
+            <span class="text-[11px] text-slate-400 font-mono">O(1) Indexed Lookup → GroupID</span>
+          </div>
+          <div id="rbacAssignmentsTable" class="overflow-x-auto text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Group Capability Matrix -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">GroupID Policy Definitions (`admin_rbac_groups`)</span>
+          <h3 class="text-lg font-bold text-white mt-0.5">Group Capabilities &amp; Allowed Studio Tabs</h3>
+        </div>
+        <div id="rbacGroupsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+      </div>
+    </section>
+
+
+    <!-- =================================================================== -->
+    <!-- TAB 6: ASSET-LED DATA CATALOG, SOLUTIONS & ACCOUNTING ROLL-UP       -->
+    <!-- =================================================================== -->
+    <section id="tab-solutions" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="space-y-6">
+          <!-- Form 1: Register Solution Header -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <div>
+              <span class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">1. Solution Header (`cds_solutions`)</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">Define Catalog Solution &amp; GL Feed</h3>
+            </div>
+            <form onsubmit="createBackendSolution(event)" class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-400 mb-1">Solution Code *</label>
+                  <input name="solution_code" required placeholder="SOL-FINOPS-04" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">Target Product SKU</label>
+                  <input name="target_product_sku" placeholder="CDS-GRID-TELEMETRY-V1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Solution Name *</label>
+                <input name="name" required placeholder="Multi-Cloud FinOps & Quota Control Solution" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-400 mb-1">Annual List Price ($)</label>
+                  <input name="annual_list_price_usd" type="number" value="48000" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">GL Cost Center</label>
+                  <input name="gl_cost_center" value="CC-4100-DATA-PRODUCTS" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Architecture Summary *</label>
+                <textarea name="architecture_summary" rows="2" required placeholder="Enforces automated query budgets, lineage capture, and column-level masking." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2"></textarea>
+              </div>
+              <div class="pt-2 border-t border-slate-800 space-y-2">
+                <div class="text-[11px] font-semibold text-amber-300">Supporting Documentation (Required for Table Update) *</div>
+                <textarea name="business_justification" required rows="2" placeholder="Business Justification (market demand, architecture gap, or client requirement)..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+                <textarea name="business_benefits" required rows="2" placeholder="Business Benefits (expected ARR, margin %, time-to-market, or risk reduction)..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+                <input name="risk_and_purview_impact" value="Verified under Microsoft Purview Gate Manager sensitivity & DLP rules." placeholder="Purview Gate & Compliance Impact..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">
+                Save Solution Header &amp; Governance Doc →
+              </button>
+            </form>
+          </div>
+
+          <!-- Form 2: Add Solution Detail Asset (`cds_assets` -> Automatic Cost Roll-Up) -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <div>
+              <span class="text-xs uppercase tracking-wider text-sky-300 font-semibold">2. Solution Detail (`cds_assets` &amp; `cds_artifacts`)</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">Add Tracked IT Asset &amp; Roll Up Cost</h3>
+              <p class="text-[11px] text-slate-400 mt-1">
+                Automatically rolls up component cost into Dynamics 365 <code>products.standardcost</code> for accounting &amp; margin tracking.
+              </p>
+            </div>
+            <form onsubmit="addSolutionDetailAsset(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Parent Solution Header *</label>
+                <select id="assetParentSolutionSel" name="solution_id" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-400 mb-1">Asset Code *</label>
+                  <input name="asset_code" required placeholder="AST-FINOPS-CAP-01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">Annual Cost ($) *</label>
+                  <input name="annual_cost_usd" type="number" value="2500" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">IT Asset / Artifact Name *</label>
+                <input name="name" required placeholder="Unity Catalog Query Quota & FinOps Monitor" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-400 mb-1">Asset Type</label>
+                  <input name="asset_type" value="Dataflow & Governance Asset" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">Inventory / Capacity Unit</label>
+                  <input name="inventory_unit" value="Per Enterprise Metastore" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-800 space-y-2">
+                <div class="text-[11px] font-semibold text-amber-300">Supporting Documentation (Required for Asset &amp; Cost Update) *</div>
+                <textarea name="business_justification" required rows="2" placeholder="Business Justification for adding this IT Asset & cost allocation..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+                <textarea name="business_benefits" required rows="2" placeholder="Business Benefits (automation savings, SLA reliability, or Purview Gate coverage)..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-sky-500 text-slate-950 font-bold hover:bg-sky-400">
+                Add Asset, Sync Cost &amp; Log Doc →
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Asset-Led Data Catalog Hierarchy View -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white">Asset-Led Data Catalog: Products → Solutions → Tracked Assets &amp; Cost</h3>
+              <p id="solutionsTotalsBadge" class="text-xs text-slate-400 mt-0.5">Loading catalog financials &amp; asset hierarchy...</p>
+            </div>
+            <button onclick="loadBackendSolutions()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-sky-300 hover:bg-slate-700">Refresh</button>
+          </div>
+          <div id="backendSolutionsList" class="space-y-5 text-xs"></div>
+
+          <!-- Recorded Supporting Documentation Audit Trail -->
+          <div class="pt-5 border-t border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-amber-300">GovernanceFirst™ Supporting Documentation Trail (`cds_documents`)</h4>
+              <span class="text-[11px] text-slate-400">Justification • Business Benefits • Purview Gate Impact</span>
+            </div>
+            <div id="governanceDocsList" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =================================================================== -->
+    <!-- TAB 7: 3-TABLE DOCUMENT GOVERNANCE & PURVIEW VALIDATION GATE        -->
+    <!-- =================================================================== -->
+    <section id="tab-docgate" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-purple-500/40 rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-purple-300 font-semibold">GovernanceFirst™ Change-Control Documentation Gate (`cds_documents`)</span>
+            <h2 class="text-xl font-bold text-white mt-0.5">3-Table Document Governance &amp; Microsoft Purview Validation Gate</h2>
+            <p class="text-xs text-slate-300 mt-1">
+              Validates required supporting documents against company business rules, Ownership, Security Classification, and Purview DLP/INFO-SEC policies before provisioning.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Request Type</label>
+              <select id="dgRequestTypeSel" onchange="loadDocGovernanceMatrix()" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100 font-semibold">
+                <option value="New Databricks DW">New Databricks DW</option>
+                <option value="PBI Dashboard">PBI Dashboard</option>
+                <option value="Onboarding New Client and Data files">Onboarding New Client and Data files</option>
+                <option value="New VM">New VM</option>
+                <option value="New On-Prem Server">New On-Prem Server</option>
+                <option value="New Catalog Solution / Asset">New Catalog Solution / Asset</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Target Request / Solution Ref</label>
+              <input id="dgTargetRefInput" value="SOL-GRID-SCADA-01" onchange="loadDocGovernanceMatrix()" class="w-44 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 font-mono text-sky-300" />
+            </div>
+            <button onclick="loadDocGovernanceMatrix()" class="mt-4 px-3 py-1.5 rounded-lg bg-purple-500 text-white font-bold hover:bg-purple-400">
+              Evaluate Gate
+            </button>
+          </div>
+        </div>
+
+        <div id="dgFlowPipelineBar" class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 text-xs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Submit Supporting Document for Purview Gate</span>
+            <h3 class="text-lg font-bold text-white mt-0.5">Document Metadata, Ownership &amp; Policy Check</h3>
+          </div>
+          <form onsubmit="submitDocToPurviewGate(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-400 mb-1">Document Code *</label>
+                <input id="dgSubDocCode" name="doc_code" required value="DOC-DBX-DW-JUST-01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-sky-300" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Assigned Governance Policy ID *</label>
+                <select id="dgSubPolicyId" name="policy_id" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono">
+                  <option value="INFO-SEC-A1">INFO-SEC-A1</option>
+                  <option value="NERC-CIP-007">NERC-CIP-007</option>
+                  <option value="PURVIEW-DLP-01">PURVIEW-DLP-01</option>
+                  <option value="FINOPS-GL-02">FINOPS-GL-02</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Document / File Title *</label>
+              <input id="dgSubDocName" name="document_name" required value="Databricks DW Justification & Unity Catalog Spec" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-400 mb-1">Ownership / Point of Contact *</label>
+                <input id="dgSubOwner" name="owner_contact" type="email" required value="pierre@cleardatasolutionsinc.net" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Security Classification *</label>
+                <input id="dgSubSecurity" name="security_classification" required value="Confidential \ Enterprise Regulated" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Business Justification *</label>
+              <textarea name="business_justification" required rows="2" placeholder="Explain business & technical justification for this request..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5"></textarea>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Quantified Business Benefits *</label>
+              <textarea name="business_benefits" required rows="2" placeholder="Quantify ROI, SLA reliability, FinOps savings, or compliance coverage..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5"></textarea>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Document Summary / Schema / GL Notes (Scanned by Purview DLP)</label>
+              <textarea name="document_content" rows="2" placeholder="Paste key architectural notes, GL Cost Center (e.g., CC-4100), or masking rules..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-purple-500 text-white font-bold hover:bg-purple-400 transition">
+              Submit &amp; Run Purview Policy Gate Validation →
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5 text-xs">
+          <div class="bg-slate-900 border border-amber-500/35 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-amber-300">2. New Request Required Document(s) List (`request_required_docs`)</h3>
+              <span id="dgMissingBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-slate-950 border border-slate-700 text-slate-300">Checking...</span>
+            </div>
+            <div id="dgRequiredChecklistTable" class="overflow-x-auto"></div>
+          </div>
+
+          <div class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-emerald-300">3. Submitted Request Doc List (`submitted_request_docs` — Purview Checked)</h3>
+              <span class="text-[11px] text-purple-300">🛡️ Purview Automated Policy Validation</span>
+            </div>
+            <div id="dgSubmittedDocsTable" class="overflow-x-auto"></div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-sky-300">1. Documents List (Available Inventory &amp; Standard Templates)</h3>
+              <span class="text-[11px] text-slate-400">Ownership • Classification • Policy ID</span>
+            </div>
+            <div id="dgDocumentsListTable" class="overflow-x-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let STUDIO_STATE = { products: [], trials: [], recent_signals: [], iad_configs: [] };
+
+    const URL_EMAIL = new URLSearchParams(window.location.search).get('email');
+    if (URL_EMAIL && document.getElementById('studioAdminEmail')) {
+      document.getElementById('studioAdminEmail').value = URL_EMAIL;
+    }
+
+    function adminHeaders(isJson = true) {
+      const key = document.getElementById('studioAdminKey').value.trim();
+      const email = (document.getElementById('studioAdminEmail')?.value || '').trim();
+      const h = { 'X-Admin-Key': key, 'X-Admin-Email': email };
+      if (isJson) h['Content-Type'] = 'application/json';
+      return h;
+    }
+
+    function switchTab(tabName) {
+      ['scenarios', 'catalog', 'iad', 'trials', 'rbac', 'solutions', 'docgate'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.studio-tab').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tabName;
+        btn.className = active
+          ? 'studio-tab px-3.5 py-1.5 rounded-lg font-semibold bg-sky-500 text-slate-950'
+          : 'studio-tab px-3.5 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white';
+      });
+    }
+
+
+
+    async function assignUserGroup(e) {
+      e.preventDefault();
+      const userId = document.getElementById('rbacAssignUserId').value.trim();
+      const groupId = document.getElementById('rbacAssignGroupId').value;
+      const res = await fetch('/api/v1/studio/rbac/assign', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify({ user_id: userId, group_id: groupId }),
+      });
+      if (!res.ok) {
+        alert('Error assigning role: ' + (await res.text()));
+        return;
+      }
+      document.getElementById('rbacAssignUserId').value = '';
+      await loadRbacContext();
+      await loadBackendSolutions();
+      await loadGovernanceDocs();
+      await loadDocGovernanceMatrix();
+    }
+
+    async function removeUserGroup(userId) {
+      if (!confirm(`Remove RBAC assignment for ${userId}?`)) return;
+      const res = await fetch(`/api/v1/studio/rbac/assign?user_id=${encodeURIComponent(userId)}`, {
+        method: 'DELETE',
+        headers: adminHeaders(false),
+      });
+      if (!res.ok) {
+        alert('Error removing role: ' + (await res.text()));
+        return;
+      }
+      await loadRbacContext();
+      await loadBackendSolutions();
+      await loadGovernanceDocs();
+      await loadDocGovernanceMatrix();
+    }
+
+    async function loadRbacContext() {
+      const res = await fetch('/api/v1/studio/rbac', { headers: adminHeaders(false) });
+      if (!res.ok) return;
+      const data = await res.json();
+      const caller = data.caller || {};
+      const badge = document.getElementById('studioRoleBadge');
+      if (badge) {
+        badge.textContent = caller.is_admin
+          ? `Role: ${caller.group_label} (Lvl ${caller.level})`
+          : 'Role: Non-Admin (Read Restricted)';
+      }
+      const rawTabs = Array.isArray(caller.studio_tabs) && caller.studio_tabs.length ? caller.studio_tabs : ['trials'];
+      const allowedTabs = rawTabs.includes('catalog') ? Array.from(new Set([...rawTabs, 'solutions', 'docgate'])) : rawTabs;
+      document.querySelectorAll('.studio-tab').forEach(btn => {
+        const t = btn.getAttribute('data-tab');
+        btn.classList.toggle('hidden', !allowedTabs.includes(t));
+      });
+      if (!allowedTabs.includes('scenarios')) {
+        switchTab(allowedTabs[0]);
+      }
+
+      const assignTbl = document.getElementById('rbacAssignmentsTable');
+      if (assignTbl) {
+        const rows = data.assignments || [];
+        assignTbl.innerHTML = `
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 pr-4">UserID (Email)</th>
+                <th class="py-2 pr-4">UserGroup (GroupID)</th>
+                <th class="py-2 pr-4">Source</th>
+                <th class="py-2 pr-4">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr class="border-b border-slate-800/60">
+                  <td class="py-2.5 pr-4 font-mono text-emerald-300">${r.user_id}</td>
+                  <td class="py-2.5 pr-4 font-mono text-sky-300 font-semibold">${r.group_id}</td>
+                  <td class="py-2.5 pr-4 text-slate-400">${r.source}</td>
+                  <td class="py-2.5 pr-4">
+                    <button onclick="removeUserGroup('${r.user_id}')" class="px-2.5 py-1 rounded bg-rose-500/15 text-rose-300 hover:bg-rose-500/25">Remove</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const grid = document.getElementById('rbacGroupsGrid');
+      if (grid) {
+        grid.innerHTML = (data.groups || []).map(g => `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white text-sm">${g.label}</span>
+              <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono">Level ${g.level}</span>
+            </div>
+            <div class="text-slate-400">GroupID: <code class="text-indigo-300">${g.slug}</code></div>
+            <div class="text-slate-400"><strong>Allowed Tabs:</strong> ${(g.studio_tabs || []).join(', ')}</div>
+            <div class="text-slate-500"><strong>Permissions:</strong> ${(g.permissions || []).join(', ')}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+
+    async function loadBackendSolutions() {
+      const res = await fetch('/api/v1/solutions', { headers: adminHeaders(false) });
+      if (!res.ok) return;
+      const data = await res.json();
+      const t = data.totals || {};
+      const badge = document.getElementById('solutionsTotalsBadge');
+      if (badge) {
+        badge.textContent = `${t.solutions || 0} Solutions • ${t.assets || 0} Tracked Assets • List ARR: $${(t.portfolio_list_price_usd || 0).toLocaleString('en-US')} • Rolled-Up Cost: $${(t.portfolio_cost_usd || 0).toLocaleString('en-US')} • Gross Margin: ${t.portfolio_margin_pct || 0}%`;
+      }
+      const parentSel = document.getElementById('assetParentSolutionSel');
+      if (parentSel && data.solutions) {
+        parentSel.innerHTML = data.solutions.map(s => `<option value="${s.solution_id}">${s.solution_code} — ${s.name}</option>`).join('');
+      }
+      const list = document.getElementById('backendSolutionsList');
+      if (!list) return;
+      if (!data.solutions || !data.solutions.length) {
+        list.innerHTML = '<div class="text-slate-400 bg-slate-950 border border-slate-800 rounded-xl p-4">No asset-led solutions seeded yet. Run <code>python seed_asset_catalog.py</code> or create one on the left.</div>';
+        return;
+      }
+      list.innerHTML = data.solutions.map(s => {
+        const fin = s.financials || {};
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-emerald-300 font-bold">${s.solution_code}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[10px] text-sky-300">SKU: ${s.target_product_sku}</span>
+                  <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-mono text-[10px]">${fin.gl_cost_center || ''}</span>
+                  <span class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/30 text-purple-300 text-[10px] font-semibold">🛡️ Purview Gate Manager</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-1">${s.name}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-bold text-amber-300">List: $${(fin.annual_list_price_usd || 0).toLocaleString('en-US')}/yr • Ops Cost: $${(fin.rolled_up_cost_usd || 0).toLocaleString('en-US')}/yr • Margin: ${fin.gross_margin_pct || 0}%</div>
+                <div class="text-[11px] text-sky-300 font-semibold">Dev Capitalization: ${(fin.development_hours || 0).toLocaleString('en-US')} hrs × $${(fin.hourly_labor_rate_usd || 165).toLocaleString('en-US')}/hr = $${(fin.capitalized_dev_cost_usd || 0).toLocaleString('en-US')} • <span class="text-emerald-300">True Future Asset Value: $${(fin.true_future_asset_value_usd || 0).toLocaleString('en-US')}</span></div>
+              </div>
+            </div>
+
+            <!-- Solution Detail Assets Table -->
+            ${(s.assets && s.assets.length) ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-[11px]">
+                  <thead>
+                    <tr class="text-slate-400 border-b border-slate-800">
+                      <th class="py-1.5 pr-3">Asset Code</th>
+                      <th class="py-1.5 pr-3">Solution Detail / IT Artifact</th>
+                      <th class="py-1.5 pr-3">Category</th>
+                      <th class="py-1.5 pr-3">Inventory Unit</th>
+                      <th class="py-1.5 text-right">Annual Cost</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${s.assets.map(a => `
+                      <tr class="border-b border-slate-900">
+                        <td class="py-1.5 pr-3 font-mono text-sky-300">${a.asset_code}</td>
+                        <td class="py-1.5 pr-3 text-slate-200 font-medium">${a.name}</td>
+                        <td class="py-1.5 pr-3 text-slate-400">${a.asset_type}</td>
+                        <td class="py-1.5 pr-3 text-slate-400">${a.inventory_unit}</td>
+                        <td class="py-1.5 text-right font-mono text-amber-200">$${(a.annual_cost_usd || 0).toLocaleString('en-US')}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : '<div class="text-[11px] text-slate-500">No Solution Detail Assets attached yet.</div>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadGovernanceDocs() {
+      const box = document.getElementById('governanceDocsList');
+      if (!box) return;
+      const res = await fetch('/api/v1/solutions/governance-docs', { headers: adminHeaders(false) });
+      if (!res.ok) return;
+      const docs = await res.json();
+      if (!docs.length) {
+        box.innerHTML = '<div class="text-slate-500">No change-control dossiers recorded yet. Every new Solution, Asset, or I-A-D update will appear here.</div>';
+        return;
+      }
+      box.innerHTML = docs.map(d => {
+        const sd = d.dossier?.supporting_documentation || {};
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-amber-200">${d.title}</span>
+              <span class="text-[10px] text-slate-400 font-mono">${d.dossier?.approved_by || ''} • ${d.dossier?.timestamp_utc || ''}</span>
+            </div>
+            <div class="text-slate-300"><strong>Justification:</strong> ${sd.business_justification || ''}</div>
+            <div class="text-emerald-300"><strong>Benefits:</strong> ${sd.business_benefits || ''}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function addSolutionDetailAsset(e) {
+      e.preventDefault();
+      const raw = Object.fromEntries(new FormData(e.target).entries());
+      const solId = raw.solution_id;
+      const body = {
+        asset_code: raw.asset_code,
+        name: raw.name,
+        asset_type: raw.asset_type,
+        annual_cost_usd: parseFloat(raw.annual_cost_usd) || 0,
+        inventory_unit: raw.inventory_unit,
+        supporting_documentation: {
+          business_justification: raw.business_justification,
+          business_benefits: raw.business_benefits,
+          approved_by: (document.getElementById('studioAdminEmail')?.value || '').trim(),
+        },
+      };
+      const res = await fetch(`/api/v1/solutions/${encodeURIComponent(solId)}/assets`, {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        alert('Error adding Solution Detail Asset: ' + (await res.text()));
+        return;
+      }
+      e.target.reset();
+      await loadBackendSolutions();
+      await loadGovernanceDocs();
+      await loadDocGovernanceMatrix();
+    }
+
+    async function createBackendSolution(e) {
+      e.preventDefault();
+      const raw = Object.fromEntries(new FormData(e.target).entries());
+      const body = {
+        solution_code: raw.solution_code,
+        target_product_sku: raw.target_product_sku || null,
+        name: raw.name,
+        annual_list_price_usd: parseFloat(raw.annual_list_price_usd) || 48000,
+        gl_cost_center: raw.gl_cost_center,
+        architecture_summary: raw.architecture_summary,
+        supporting_documentation: {
+          business_justification: raw.business_justification,
+          business_benefits: raw.business_benefits,
+          risk_and_purview_impact: raw.risk_and_purview_impact || 'Verified under Microsoft Purview Gate Manager.',
+          approved_by: (document.getElementById('studioAdminEmail')?.value || '').trim(),
+        },
+      };
+      const res = await fetch('/api/v1/solutions', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        alert('Error saving backend solution: ' + (await res.text()));
+        return;
+      }
+      e.target.reset();
+      await loadBackendSolutions();
+      await loadGovernanceDocs();
+      await loadDocGovernanceMatrix();
+    }
+
+
+    function prefillDocSubmission(docCode, docName, owner, secClass, policyId) {
+      document.getElementById('dgSubDocCode').value = docCode;
+      document.getElementById('dgSubDocName').value = docName;
+      if (owner && owner.includes('@')) {
+        const emailMatch = owner.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+        if (emailMatch) document.getElementById('dgSubOwner').value = emailMatch[0];
+      }
+      if (secClass) document.getElementById('dgSubSecurity').value = secClass;
+      if (policyId) document.getElementById('dgSubPolicyId').value = policyId;
+      document.getElementById('dgSubDocName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function loadDocGovernanceMatrix() {
+      const reqType = document.getElementById('dgRequestTypeSel')?.value || 'New Databricks DW';
+      const targetRef = document.getElementById('dgTargetRefInput')?.value.trim() || '';
+      const res = await fetch(
+        `/api/v1/doc-governance/matrix?request_type=${encodeURIComponent(reqType)}&target_reference=${encodeURIComponent(targetRef)}`,
+        { headers: adminHeaders(false) }
+      );
+      if (!res.ok) return;
+      const data = await res.json();
+
+      const pipe = document.getElementById('dgFlowPipelineBar');
+      if (pipe) {
+        pipe.innerHTML = (data.flow_stages || []).map(st => {
+          const ok = ['COMPLETE', 'VERIFIED', 'APPROVED'].includes(st.state);
+          return `
+            <div class="rounded-xl p-3 border ${ok ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-200' : 'bg-amber-950/30 border-amber-500/40 text-amber-200'}">
+              <div class="text-[10px] uppercase font-mono opacity-80">Step ${st.step} • ${st.state}</div>
+              <div class="font-bold mt-0.5">${st.name}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const mBadge = document.getElementById('dgMissingBadge');
+      if (mBadge) {
+        mBadge.textContent = data.approved_for_provisioning
+          ? '✓ All Required Docs Verified'
+          : `⚠ ${data.missing_doc_count} Missing Doc(s) Required`;
+      }
+
+      const reqTbl = document.getElementById('dgRequiredChecklistTable');
+      if (reqTbl) {
+        reqTbl.innerHTML = `
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-1.5 pr-3">Required Document</th>
+                <th class="py-1.5 pr-3">Policy ID</th>
+                <th class="py-1.5 pr-3">Status</th>
+                <th class="py-1.5">Dynamic Template &amp; Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(data.required_docs_checklist || []).map(item => `
+                <tr class="border-b border-slate-800/60">
+                  <td class="py-2 pr-3 font-semibold text-white">${item.document_name} <span class="font-mono text-slate-500">(${item.doc_code})</span></td>
+                  <td class="py-2 pr-3 font-mono text-purple-300">${item.policy_id}</td>
+                  <td class="py-2 pr-3">
+                    ${item.status === 'VERIFIED'
+                      ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">✓ Verified</span>'
+                      : '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">⚠ Missing Doc Required!</span>'}
+                  </td>
+                  <td class="py-2 space-x-1.5">
+                    <a href="/api${item.template_download_url}" target="_blank" class="inline-block px-2 py-1 rounded bg-sky-500/15 border border-sky-400/35 text-sky-200 hover:bg-sky-500/25 font-semibold">
+                      📄 ${item.template_button_label}
+                    </a>
+                    <button type="button" onclick="prefillDocSubmission('${item.doc_code}', '${item.document_name.replace(/'/g, "\'")}', '${(item.owner_contact || '').replace(/'/g, "\'")}', '${(item.security_classification || '').replace(/'/g, "\'")}', '${item.policy_id}')" class="px-2 py-1 rounded bg-purple-500/20 text-purple-200 hover:bg-purple-500/30 font-semibold">
+                      Fill &amp; Submit
+                    </button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const subTbl = document.getElementById('dgSubmittedDocsTable');
+      if (subTbl) {
+        subTbl.innerHTML = `
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-1.5 pr-3">Submitted Document</th>
+                <th class="py-1.5 pr-3">Ref / Owner</th>
+                <th class="py-1.5">Purview Compliance Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(data.submitted_docs || []).map(s => `
+                <tr class="border-b border-slate-800/60">
+                  <td class="py-2 pr-3 font-semibold text-white">${s.document_name || s.title}</td>
+                  <td class="py-2 pr-3 text-slate-300 font-mono">${s.target_reference || ''} • ${s.owner_contact || ''}</td>
+                  <td class="py-2"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">✓ ${s.purview_badge || s.purview_validation_status}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const invTbl = document.getElementById('dgDocumentsListTable');
+      if (invTbl) {
+        invTbl.innerHTML = `
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-1.5 pr-3">Document Name</th>
+                <th class="py-1.5 pr-3">Owner / Contact</th>
+                <th class="py-1.5 pr-3">Classification &amp; Policy</th>
+                <th class="py-1.5">Template</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(data.documents_list || []).map(d => `
+                <tr class="border-b border-slate-800/60">
+                  <td class="py-2 pr-3 font-semibold text-white">${d.document_name} <span class="font-mono text-slate-500">(${d.doc_code})</span></td>
+                  <td class="py-2 pr-3 text-slate-300">${d.owner_contact}</td>
+                  <td class="py-2 pr-3 text-slate-400">${d.security_classification} • <span class="text-purple-300 font-mono">${d.policy_id}</span></td>
+                  <td class="py-2">
+                    <a href="/api/v1/doc-governance/template/${d.doc_code}" target="_blank" class="text-sky-300 hover:underline font-semibold">Download .md</a>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    async function submitDocToPurviewGate(e) {
+      e.preventDefault();
+      const raw = Object.fromEntries(new FormData(e.target).entries());
+      raw.request_type = document.getElementById('dgRequestTypeSel').value;
+      raw.target_reference = document.getElementById('dgTargetRefInput').value.trim() || 'REQ-01';
+      const res = await fetch('/api/v1/doc-governance/submit', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify(raw),
+      });
+      if (!res.ok) {
+        alert('Purview Gate Validation Failed:\n' + (await res.text()));
+        return;
+      }
+      alert('Document verified by Microsoft Purview Gate Manager and recorded in Dataverse!');
+      await loadDocGovernanceMatrix();
+      await loadGovernanceDocs();
+      await loadDocGovernanceMatrix();
+    }
+
+    async function refreshAllStudioData() {
+      const res = await fetch('/api/v1/studio/overview', { headers: adminHeaders(false) });
+      if (!res.ok) {
+        alert('Error connecting to Control Plane API: ' + (await res.text()));
+        return;
+      }
+      STUDIO_STATE = await res.json();
+      const m = STUDIO_STATE.metrics || {};
+      document.getElementById('kpiProducts').textContent = `${m.published_products || 0} / ${m.total_products || 0}`;
+      document.getElementById('kpiTrials').textContent = String(m.total_trials || 0);
+      document.getElementById('kpiArr').textContent = '$' + (m.active_or_paid_arr_usd || 0).toLocaleString('en-US');
+      document.getElementById('kpiIad').textContent = String(m.iad_config_count || 0);
+      document.getElementById('kpiSignals').textContent = String(m.recent_signals_count || 0);
+
+      renderCatalogTable();
+      renderIadTable();
+      renderTrialsTable();
+      renderSignalsTable();
+      await loadTaxonomyDropdowns();
+      await loadRbacContext();
+      await loadBackendSolutions();
+      await loadGovernanceDocs();
+      await loadDocGovernanceMatrix();
+    }
+
+    async function loadTaxonomyDropdowns() {
+      const res = await fetch('/api/v1/studio/discovery-taxonomy', { headers: adminHeaders(false) });
+      if (!res.ok) return;
+      const tax = await res.json();
+
+      document.getElementById('mapProductSel').innerHTML = (STUDIO_STATE.products || [])
+        .map(p => `<option value="${p.productid}">${p.name} (${p.productnumber})</option>`).join('');
+      document.getElementById('mapIndustrySel').innerHTML = (tax.industries || [])
+        .map(i => `<option value="${i.cds_industryid}">${i.cds_name}</option>`).join('');
+      document.getElementById('mapPersonaSel').innerHTML = (tax.personas || [])
+        .map(p => `<option value="${p.cds_buyer_personaid}">${p.cds_name}</option>`).join('');
+      document.getElementById('mapProblemSel').innerHTML = (tax.problems || [])
+        .map(pr => `<option value="${pr.cds_business_problemid}">${pr.cds_name}</option>`).join('');
+    }
+
+    async function runScenario(slug) {
+      const banner = document.getElementById('scenarioResultBanner');
+      banner.classList.remove('hidden');
+      banner.textContent = `Executing scenario '${slug}' against Dataverse & Dynamics 365 CRM...`;
+
+      const res = await fetch('/api/v1/studio/scenarios', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify({
+          scenario_slug: slug,
+          visitor_name: document.getElementById('scnVisitorName').value.trim(),
+          visitor_email: document.getElementById('scnVisitorEmail').value.trim(),
+          visitor_company: document.getElementById('scnVisitorCompany').value.trim(),
+        }),
+      });
+      if (!res.ok) {
+        banner.textContent = 'Error: ' + (await res.text());
+        return;
+      }
+      const data = await res.json();
+      banner.innerHTML = `<strong>✓ ${data.message}</strong> — Open <a href="http://127.0.0.1:8000/ui" target="_blank" class="underline font-bold">Prospect Storefront (/ui)</a> and click <em>My Trials &amp; Results</em> to inspect it live.`;
+      await refreshAllStudioData();
+    }
+
+    async function createAndPublishProduct(e) {
+      e.preventDefault();
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      body.catalog_status = 715000000;
+      const createRes = await fetch('/api/v1/products', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify(body),
+      });
+      if (!createRes.ok) {
+        alert('Failed creating product: ' + (await createRes.text()));
+        return;
+      }
+      await fetch(`/api/v1/products/${encodeURIComponent(body.sku)}/publish`, {
+        method: 'POST',
+        headers: adminHeaders(false),
+      });
+      if (body.development_hours) {
+        await fetch('/api/v1/studio/products/valuation', {
+          method: 'POST',
+          headers: adminHeaders(true),
+          body: JSON.stringify({
+            sku: body.sku,
+            development_hours: parseInt(body.development_hours, 10) || 0,
+            hourly_labor_rate_usd: parseFloat(body.hourly_labor_rate_usd) || 165,
+            supporting_documentation: {
+              business_justification: `Initial engineering capitalization for newly published product ${body.sku} (${body.name}).`,
+              business_benefits: `Establishes baseline HRS x Labor Cost valuation for asset tracking and accounting roll-up.`,
+              approved_by: (document.getElementById('studioAdminEmail')?.value || '').trim(),
+            },
+          }),
+        });
+      }
+      e.target.reset();
+      alert(`Product ${body.sku} created and published!`);
+      await refreshAllStudioData();
+    }
+
+    async function createIntentMap(e) {
+      e.preventDefault();
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      const res = await fetch('/api/v1/studio/intent-map', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        alert('Failed saving cohort mapping: ' + (await res.text()));
+        return;
+      }
+      e.target.reset();
+      alert('Product cohort intent mapping saved to Dataverse!');
+      await refreshAllStudioData();
+    }
+
+    async function promptUpdateProductHours(sku, currentHrs, currentRate) {
+      const newHrsStr = prompt(`Enter total Development Hours (HRS) for ${sku}:`, String(currentHrs || 240));
+      if (newHrsStr === null) return;
+      const newHrs = parseInt(newHrsStr, 10);
+      if (isNaN(newHrs) || newHrs < 0) {
+        alert('Please enter a valid non-negative integer for Development Hours.');
+        return;
+      }
+      const newRateStr = prompt(`Enter Engineering Labor Rate ($/hr) for ${sku}:`, String(currentRate || 165));
+      if (newRateStr === null) return;
+      const newRate = parseFloat(newRateStr) || 165;
+      const justification = prompt('Supporting Documentation — Business Justification for updating Development Hours / Asset Valuation:');
+      if (!justification || justification.trim().length < 10) {
+        alert('Business Justification (at least 10 characters) is required under GovernanceFirst™ Change Control.');
+        return;
+      }
+
+      const res = await fetch('/api/v1/studio/products/valuation', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify({
+          sku,
+          development_hours: newHrs,
+          hourly_labor_rate_usd: newRate,
+          supporting_documentation: {
+            business_justification: justification.trim(),
+            business_benefits: `Capitalizes ${newHrs} engineering hours @ $${newRate}/hr ($${(newHrs * newRate).toLocaleString('en-US')}) for true asset future valuation.`,
+            approved_by: (document.getElementById('studioAdminEmail')?.value || '').trim(),
+          },
+        }),
+      });
+      if (!res.ok) {
+        alert('Error updating product valuation: ' + (await res.text()));
+        return;
+      }
+      await refreshAllStudioData();
+    }
+
+    function renderCatalogTable() {
+      const rows = STUDIO_STATE.products || [];
+      document.getElementById('catalogTableContainer').innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400">
+              <th class="py-2 pr-4">SKU</th>
+              <th class="py-2 pr-4">Product Name</th>
+              <th class="py-2 pr-4 text-right">Dev Hours (HRS)</th>
+              <th class="py-2 pr-4 text-right">Labor Rate</th>
+              <th class="py-2 pr-4 text-right">Cap. Dev Cost (HRS × Rate)</th>
+              <th class="py-2 pr-4 text-right">True Future Asset Value</th>
+              <th class="py-2 pr-4">Status</th>
+              <th class="py-2">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(p => `
+              <tr class="border-b border-slate-800/60">
+                <td class="py-2.5 pr-4 font-mono text-emerald-300">${p.productnumber}</td>
+                <td class="py-2.5 pr-4 font-semibold text-white">${p.name}</td>
+                <td class="py-2.5 pr-4 text-right font-mono text-amber-200 font-bold">${(p.development_hours || 0).toLocaleString('en-US')} hrs</td>
+                <td class="py-2.5 pr-4 text-right font-mono text-slate-300">$${(p.hourly_labor_rate_usd || 165).toLocaleString('en-US')}/hr</td>
+                <td class="py-2.5 pr-4 text-right font-mono text-sky-300 font-semibold">$${(p.capitalized_dev_cost_usd || 0).toLocaleString('en-US')}</td>
+                <td class="py-2.5 pr-4 text-right font-mono text-emerald-300 font-bold">$${(p.true_future_asset_value_usd || 0).toLocaleString('en-US')}</td>
+                <td class="py-2.5 pr-4">${p.cds_catalog_status === 715000000 ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">PUBLISHED</span>' : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">DRAFT</span>'}</td>
+                <td class="py-2.5">
+                  <button onclick="promptUpdateProductHours('${p.productnumber}', ${p.development_hours || 0}, ${p.hourly_labor_rate_usd || 165})" class="px-2.5 py-1 rounded bg-amber-500/15 border border-amber-400/35 text-amber-200 hover:bg-amber-500/25 font-semibold">
+                    Edit HRS
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function loadIadConfigIntoEditor(idx) {
+      const item = (STUDIO_STATE.iad_configs || [])[idx];
+      if (!item) return;
+      document.getElementById('iadCfgName').value = item.cds_name || '';
+      document.getElementById('iadCfgDomain').value = item.cds_domain || '';
+      document.getElementById('iadCfgOrder').value = item.cds_display_order || 1;
+      document.getElementById('iadCfgLabel').value = item.cds_label || '';
+      try {
+        document.getElementById('iadCfgJson').value = JSON.stringify(JSON.parse(item.cds_payload_json || '{}'), null, 2);
+      } catch (e) {
+        document.getElementById('iadCfgJson').value = item.cds_payload_json || '{}';
+      }
+    }
+
+    async function saveIadConfig(e) {
+      e.preventDefault();
+      let parsedPayload = {};
+      try {
+        parsedPayload = JSON.parse(document.getElementById('iadCfgJson').value);
+      } catch (err) {
+        alert('Invalid JSON in Payload JSON field.');
+        return;
+      }
+      const res = await fetch('/api/v1/studio/iad-config', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify({
+          cds_name: document.getElementById('iadCfgName').value.trim(),
+          cds_domain: document.getElementById('iadCfgDomain').value.trim(),
+          cds_label: document.getElementById('iadCfgLabel').value.trim(),
+          cds_display_order: parseInt(document.getElementById('iadCfgOrder').value, 10) || 1,
+          cds_is_active: true,
+          payload: parsedPayload,
+          supporting_documentation: {
+            business_justification: document.getElementById('iadDocJustification').value.trim(),
+            business_benefits: document.getElementById('iadDocBenefits').value.trim(),
+            approved_by: (document.getElementById('studioAdminEmail')?.value || '').trim(),
+          },
+        }),
+      });
+      if (!res.ok) {
+        alert('Failed saving I-A-D rule: ' + (await res.text()));
+        return;
+      }
+      alert('Dataverse I-A-D configuration saved! Changes are live immediately.');
+      await refreshAllStudioData();
+    }
+
+    function renderIadTable() {
+      const domainFilter = document.getElementById('iadDomainFilter').value;
+      const items = (STUDIO_STATE.iad_configs || [])
+        .map((c, idx) => ({ ...c, _origIdx: idx }))
+        .filter(c => domainFilter === 'ALL' || c.cds_domain === domainFilter);
+
+      document.getElementById('iadTableContainer').innerHTML = items.map(c => `
+        <div onclick="loadIadConfigIntoEditor(${c._origIdx})" class="cursor-pointer bg-slate-950 border border-slate-800 hover:border-sky-400/50 rounded-xl p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-mono text-[10px]">${c.cds_domain}</span>
+              <span class="font-mono text-sky-300 font-semibold">${c.cds_name}</span>
+            </div>
+            <div class="text-slate-200 font-medium mt-1">${c.cds_label}</div>
+          </div>
+          <span class="text-[11px] text-slate-400">Edit →</span>
+        </div>
+      `).join('');
+    }
+
+    async function patchTrialStatus(provId, newStatus) {
+      const res = await fetch(`/api/v1/environments/trials/${provId}`, {
+        method: 'PATCH',
+        headers: adminHeaders(true),
+        body: JSON.stringify({ trial_status: newStatus }),
+      });
+      if (!res.ok) {
+        alert('Failed updating trial status: ' + (await res.text()));
+        return;
+      }
+      await refreshAllStudioData();
+    }
+
+    function renderTrialsTable() {
+      const trials = STUDIO_STATE.trials || [];
+      document.getElementById('trialsTableContainer').innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400">
+              <th class="py-2 pr-3">Ref</th>
+              <th class="py-2 pr-3">Client</th>
+              <th class="py-2 pr-3">Product</th>
+              <th class="py-2 pr-3">Compute Binding</th>
+              <th class="py-2 pr-3">ACV / Auto-Convert</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2 pr-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${trials.map(t => `
+              <tr class="border-b border-slate-800/60">
+                <td class="py-2.5 pr-3 font-mono text-sky-300 font-bold">${t.cds_name}</td>
+                <td class="py-2.5 pr-3">
+                  <div class="font-semibold text-white">${t.cds_visitor_name}</div>
+                  <div class="text-slate-400">${t.cds_visitor_email}</div>
+                </td>
+                <td class="py-2.5 pr-3 text-slate-200">${t.cds_product_name}</td>
+                <td class="py-2.5 pr-3 font-mono text-[11px] text-slate-300">${t.cds_compute_ownership_mode}<br/><span class="text-slate-500">${t.cds_client_workspace_or_sub_id}</span></td>
+                <td class="py-2.5 pr-3">
+                  <div class="text-amber-300 font-bold">$${(t.cds_annual_contract_value_usd || 0).toLocaleString('en-US')}/yr</div>
+                  <div class="text-slate-400">${t.cds_auto_convert_date_iso}</div>
+                </td>
+                <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">${t.cds_trial_status}</span></td>
+                <td class="py-2.5 pr-3 space-x-1">
+                  <button onclick="patchTrialStatus('${t.cds_environment_provisionid}', 'CONVERTED_PAID')" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30">Mark Paid</button>
+                  <button onclick="patchTrialStatus('${t.cds_environment_provisionid}', 'CANCELLED_PRIOR_TO_CONVERSION')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">Cancel</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderSignalsTable() {
+      const sigs = STUDIO_STATE.recent_signals || [];
+      document.getElementById('signalsTableContainer').innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400">
+              <th class="py-2 pr-3">Signal</th>
+              <th class="py-2 pr-3">Visitor</th>
+              <th class="py-2 pr-3">UTM Attribution</th>
+              <th class="py-2 pr-3">Detail</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sigs.map(s => `
+              <tr class="border-b border-slate-800/60">
+                <td class="py-2 pr-3 font-mono text-sky-300">${s.cds_cta_source || s.cds_name}</td>
+                <td class="py-2 pr-3 text-slate-200">${s.cds_visitor_email || 'Anonymous'} <span class="text-slate-500">(${s.cds_visitor_company || ''})</span></td>
+                <td class="py-2 pr-3 font-mono text-amber-300">${s.cds_utm_source || 'direct'} / ${s.cds_utm_campaign || '—'}</td>
+                <td class="py-2 pr-3 text-slate-400">${s.cds_referral_detail || ''}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    refreshAllStudioData();
+  </script>
+</body>
+</html>

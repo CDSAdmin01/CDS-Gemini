@@ -1,0 +1,120 @@
+﻿publisher:
+  unique_name: cleardatasolutions
+  friendly_name: Clear Data Solutions
+  prefix: cds
+  option_value_prefix: 71500
+
+solution:
+  unique_name: CDS_Marketplace_Core
+  friendly_name: CDS Governance-First Marketplace Core
+  version: 1.0.3.0
+
+custom_tables:
+  - schema_name: cds_intent_signal
+    display_name: Intent Exploration Signal
+    plural_name: Intent Exploration Signals
+    description: Anonymized cohort funnel telemetry (Industry + Title + Problem -> Explored Products).
+    attributes:
+      - schema_name: cds_name
+        display_name: Session / Signal Key
+        type: String
+        max_length: 150
+        is_primary: true
+      - schema_name: cds_signal_type
+        display_name: Signal Type
+        type: Picklist
+        options:
+          - label: Funnel Selection
+            value: 715000000
+          - label: Product Tooltip Expanded
+            value: 715000001
+          - label: Provisioning Requested
+            value: 715000002
+          - label: Order Completed
+            value: 715000003
+      - schema_name: cds_session_hash
+        display_name: Anonymized Session Hash
+        type: String
+        max_length: 64
+        description: One-way SHA-256 session hash (no PII stored).
+
+  - schema_name: cds_product_affinity
+    display_name: Cohort Product Affinity
+    plural_name: Cohort Product Affinities
+    description: Aggregated peer exploration and purchase recommendations per Industry + Title cohort.
+    attributes:
+      - schema_name: cds_name
+        display_name: Affinity Rule Label
+        type: String
+        max_length: 250
+        is_primary: true
+      - schema_name: cds_explored_share_pct
+        display_name: Cohort Explored (%)
+        type: Integer
+        description: Percentage of peers in this Industry/Title cohort who explored this product.
+      - schema_name: cds_purchased_share_pct
+        display_name: Cohort Purchased (%)
+        type: Integer
+        description: Percentage of peers in this Industry/Title cohort who deployed/purchased this product.
+      - schema_name: cds_co_occurrence_rank
+        display_name: Recommendation Rank
+        type: Integer
+
+relationships:
+  - schema_name: cds_industry_accounts
+    parent_entity: cds_industry
+    child_entity: account
+    lookup_schema_name: cds_industry_id
+    lookup_display_name: Industry Vertical
+
+  - schema_name: cds_signal_industry
+    parent_entity: cds_industry
+    child_entity: cds_intent_signal
+    lookup_schema_name: cds_industry_id
+    lookup_display_name: Industry
+
+  - schema_name: cds_signal_persona
+    parent_entity: cds_buyer_persona
+    child_entity: cds_intent_signal
+    lookup_schema_name: cds_persona_id
+    lookup_display_name: Role / Title
+
+  - schema_name: cds_signal_problem
+    parent_entity: cds_business_problem
+    child_entity: cds_intent_signal
+    lookup_schema_name: cds_problem_id
+    lookup_display_name: Business Problem
+
+  - schema_name: cds_signal_product
+    parent_entity: product
+    child_entity: cds_intent_signal
+    lookup_schema_name: cds_product_id
+    lookup_display_name: Explored Product
+
+  - schema_name: cds_affinity_industry
+    parent_entity: cds_industry
+    child_entity: cds_product_affinity
+    lookup_schema_name: cds_industry_id
+    lookup_display_name: Industry
+
+  - schema_name: cds_affinity_persona
+    parent_entity: cds_buyer_persona
+    child_entity: cds_product_affinity
+    lookup_schema_name: cds_persona_id
+    lookup_display_name: Role / Title
+
+  - schema_name: cds_affinity_anchor_product
+    parent_entity: product
+    child_entity: cds_product_affinity
+    lookup_schema_name: cds_anchor_product_id
+    lookup_display_name: Primary Product
+
+  - schema_name: cds_affinity_recommended_product
+    parent_entity: product
+    child_entity: cds_product_affinity
+    lookup_schema_name: cds_recommended_product_id
+    lookup_display_name: Peer-Recommended Product
+
+extended_standard_tables: []
+
+

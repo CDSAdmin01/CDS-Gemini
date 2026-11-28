@@ -1,0 +1,43 @@
+publisher:
+  unique_name: cleardatasolutions
+  friendly_name: Clear Data Solutions
+  prefix: cds
+  option_value_prefix: 71500
+
+solution:
+  unique_name: CDS_Marketplace_Core
+  friendly_name: CDS Governance-First Marketplace Core
+  version: 1.0.8.0
+
+custom_tables:
+  - schema_name: cds_intent_signal
+    display_name: Intent Discovery Signal
+    plural_name: Intent Discovery Signals
+    description: Captures anonymous and qualified buyer discovery signals, referral channels, UTM parameters, target cloud selection, and calibration requests.
+    attributes:
+      - schema_name: cds_name
+        display_name: Signal Name
+        type: String
+        max_length: 150
+        is_primary: true
+      - schema_name: cds_target_cloud
+        display_name: Target Cloud / Workspace Platform
+        type: Picklist
+        options:
+          - label: Microsoft Azure (Databricks / Fabric / Synapse)
+            value: 715000000
+          - label: Amazon Web Services (AWS Databricks / S3 / Redshift)
+            value: 715000001
+          - label: Google Cloud Platform (GCP Databricks / BigQuery)
+            value: 715000002
+          - label: Snowflake Multi-Cloud (Azure / AWS / GCP)
+            value: 715000003
+          - label: Hybrid / Multi-Cloud Federation
+            value: 715000004
+      - schema_name: cds_cloud_region_or_notes
+        display_name: Cloud Region / Tenant Isolation Preference
+        type: String
+        max_length: 250
+
+relationships: []
+extended_standard_tables: []
