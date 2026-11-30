@@ -696,3 +696,53 @@ def upsert_search_tag(
     else:
         dv.request("POST", "cds_iad_configs", json_body=body, prefer_representation=False)
     return {"saved": True, "tag": payload_obj}
+
+
+class TagsVisibilityUpdateRequest(BaseModel):
+    show_admin_tags: bool = True
+    show_storefront_tags: bool = True
+
+
+@router.get("/tags-visibility")
+def get_tags_visibility() -> dict[str, Any]:
+    """Return global ON/OFF display flags for Admin Studio and Public Storefront (/ui) search tags."""
+    flt = quote("cds_name eq 'ui_tags_display_config'", safe="= '()")
+    rows = dv_get(f"cds_iad_configs?$filter={flt}&$select=cds_iad_configid,cds_is_active,cds_payload_json")
+    if not rows:
+        return {"show_admin_tags": True, "show_storefront_tags": True}
+    meta = parse_json_safe(rows[0].get("cds_payload_json"))
+    return {
+        "show_admin_tags": bool(meta.get("show_admin_tags", True)),
+        "show_storefront_tags": bool(meta.get("show_storefront_tags", True)),
+    }
+
+
+@router.post("/tags-visibility")
+def update_tags_visibility(
+    req: TagsVisibilityUpdateRequest,
+    x_admin_email: Optional[str] = Header(default=None, alias="X-Admin-Email"),
+) -> dict[str, Any]:
+    """Toggle Admin Studio and/or Public Storefront (/ui) search tags display ON or OFF in Dataverse."""
+    require_marketing_operator(x_admin_email)
+    payload_obj = {
+        "show_admin_tags": bool(req.show_admin_tags),
+        "show_storefront_tags": bool(req.show_storefront_tags),
+        "updated_by": (x_admin_email or "").strip(),
+        "updated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    }
+    flt = quote("cds_name eq 'ui_tags_display_config'", safe="= '()")
+    existing = dv_get(f"cds_iad_configs?$filter={flt}&$select=cds_iad_configid")
+    body = {
+        "cds_name": "ui_tags_display_config",
+        "cds_domain": "search_tags",
+        "cds_label": "Global Search Tags Display Toggle (Admin Studio & Storefront)",
+        "cds_numeric_code": 1,
+        "cds_display_order": 0,
+        "cds_is_active": True,
+        "cds_payload_json": json.dumps(payload_obj),
+    }
+    if existing:
+        dv.request("PATCH", f"cds_iad_configs({existing[0]['cds_iad_configid']})", json_body=body, prefer_representation=False)
+    else:
+        dv.request("POST", "cds_iad_configs", json_body=body, prefer_representation=False)
+    return {"saved": True, **payload_obj}

@@ -1,0 +1,14 @@
+﻿{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "CDS Control Plane (Uvicorn .venv)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/projects/cds_control_plane/Uvicorn.py",
+      "cwd": "${workspaceFolder}/projects/cds_control_plane",
+      "python": "${workspaceFolder}/projects/cds_control_plane/.venv/Scripts/python.exe",
+      "console": "integratedTerminal"
+    }
+  ]
+}

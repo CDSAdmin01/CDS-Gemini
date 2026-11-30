@@ -1,3 +1,4 @@
+from fastapi.staticfiles import StaticFiles
 import os
 from pathlib import Path
 from fastapi import FastAPI
@@ -36,3 +37,5 @@ def partner_portal_ui() -> FileResponse:
 @app.get("/health", tags=["Operations"])
 def health_check() -> dict[str, str]:
     return {"status": "healthy", "service": "cds-control-plane"}
+
+app.mount("/static", StaticFiles(directory="static"), name="static")

@@ -33,8 +33,60 @@ def upsert_iad(cfg_name: str, domain: str, label: str, order: int, payload: dict
 
 
 def main() -> None:
-    print("=== Seeding Global Search Tags & Screen Capability Index ===")
+    print("=== Seeding Public Storefront & Admin Studio Search Tags ===")
     tags = [
+        # Public Storefront Persona & Capability Tags
+        {
+            "cfg_name": "tag_sf_purview_gate",
+            "tag": "Microsoft Purview Gate Manager",
+            "surface": "Storefront (/ui)",
+            "target_tab": "storefront",
+            "persona": "CISO / InfoSec & Compliance",
+            "anchor": "#overview",
+            "keywords": ["purview", "dlp", "ciso", "compliance", "sensitivity", "label", "audit", "soc2", "nerc-cip"],
+            "description": "Central Gate Manager blocking unclassified egress and enforcing 7-year compliance lineage before any share activates.",
+        },
+        {
+            "cfg_name": "tag_sf_zero_pii_ai",
+            "tag": "Zero-PII Enterprise AI Gateway",
+            "surface": "Storefront (/ui)",
+            "target_tab": "storefront",
+            "persona": "CISO & VP AI / Data",
+            "anchor": "#discover",
+            "keywords": ["zero-pii", "ai", "rag", "llm", "bedrock", "foundry", "vertex", "redaction", "token"],
+            "description": "Pre-inference PII prompt redaction and hard per-agent token FinOps caps across OpenAI, Claude, Gemini & Llama.",
+        },
+        {
+            "cfg_name": "tag_sf_byoc_finops",
+            "tag": "Client-Funded BYOC ($0 Markup) & CBA ROI",
+            "surface": "Storefront (/ui)",
+            "target_tab": "storefront",
+            "persona": "CFO / Cloud FinOps Director",
+            "anchor": "#discover",
+            "keywords": ["byoc", "finops", "cfo", "roi", "cba", "cost", "markup", "budget", "payback"],
+            "description": "Deploy certified data & AI products onto your own cloud compute with $0 CDS markup and 3.6x-4.8x verified ROI.",
+        },
+        {
+            "cfg_name": "tag_sf_vendor_agnostic",
+            "tag": "Vendor-Agnostic (Fabric, Databricks, Snowflake & On-Prem)",
+            "surface": "Storefront (/ui)",
+            "target_tab": "storefront",
+            "persona": "VP Data & Enterprise Architect",
+            "anchor": "#discover",
+            "keywords": ["fabric", "onelake", "databricks", "unity catalog", "snowflake", "on-prem", "sql", "oracle", "delta sharing"],
+            "description": "Infrastructure-as-Data (I-A-D) deploys across whatever stack the client already owns without vendor lock-in.",
+        },
+        {
+            "cfg_name": "tag_sf_14day_eval",
+            "tag": "14-Day Zero-Copy Evaluation",
+            "surface": "Storefront (/ui)",
+            "target_tab": "storefront",
+            "persona": "CEO / Executive Sponsor",
+            "anchor": "#discover",
+            "keywords": ["trial", "14-day", "evaluation", "sandbox", "zero-copy", "fast", "time-to-value"],
+            "description": "Verify real production schemas and Purview policy gates in 14 days with zero data movement.",
+        },
+        # Admin Studio Screen Tags
         {
             "cfg_name": "tag_screen_scenarios",
             "tag": "Test Scenarios & QA Walkthroughs",
@@ -56,7 +108,7 @@ def main() -> None:
             "tag": "Infrastructure-as-Data (I-A-D) Tuner",
             "surface": "Admin Studio",
             "target_tab": "iad",
-            "keywords": ["iad", "persona", "weights", "picklist", "cloud targets", "fabric", "databricks", "snowflake", "on-prem"],
+            "keywords": ["iad", "persona", "weights", "picklist", "cloud targets"],
             "description": "Configure Dataverse metadata rules, persona weights, and backend-agnostic cloud bindings.",
         },
         {
@@ -115,19 +167,11 @@ def main() -> None:
             "keywords": ["mkt tables", "underlying tables", "marketing_campaigns", "marketing_calendar", "edit row"],
             "description": "Edit underlying Marketing records via structured form fields under Admin RBAC.",
         },
-        {
-            "cfg_name": "tag_storefront_zero_pii",
-            "tag": "Zero-PII & BYOC Delta Sharing",
-            "surface": "Storefront (/ui)",
-            "target_tab": "storefront",
-            "keywords": ["byoc", "zero-pii", "delta sharing", "onelake", "cba", "roi", "storefront"],
-            "description": "Public storefront capability tags for buyer discovery and SEO/intent filtering.",
-        },
     ]
 
     for idx, t in enumerate(tags, start=1):
         upsert_iad(t["cfg_name"], "search_tags", t["tag"], idx, t)
-    print(f"  [SEARCH TAGS] Seeded {len(tags)} searchable screen & capability tags in `search_tags`.")
+    print(f"  [SEARCH TAGS] Seeded {len(tags)} Public Storefront & Admin Studio tags in `search_tags`.")
 
 
 if __name__ == "__main__":

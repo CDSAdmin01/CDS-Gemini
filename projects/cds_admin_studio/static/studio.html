@@ -83,9 +83,9 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
-    <!-- Global Screen & Capability Search Tags Bar -->
+    <!-- Global Screen & Capability Search Tags Bar (With Live ON/OFF Controls) -->
     <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex items-center gap-2 flex-1">
           <span class="text-xs font-bold uppercase tracking-wider text-sky-300 shrink-0">🔍 Quick Find Screen / Tag:</span>
           <input
@@ -96,7 +96,17 @@
             class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
           />
         </div>
-        <span id="globalSearchCountBadge" class="text-[11px] font-mono text-slate-400 shrink-0">11 Indexed Tags</span>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] shrink-0">
+          <label class="inline-flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 cursor-pointer select-none">
+            <input id="toggleAdminTagsChk" type="checkbox" checked onchange="saveTagsVisibilityToggles()" class="accent-sky-400" />
+            <span class="text-slate-200 font-semibold">Show Studio Tags</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 cursor-pointer select-none">
+            <input id="toggleStorefrontTagsChk" type="checkbox" checked onchange="saveTagsVisibilityToggles()" class="accent-emerald-400" />
+            <span class="text-slate-200 font-semibold">Show Storefront (/ui) Tags</span>
+          </label>
+          <span id="globalSearchCountBadge" class="font-mono text-slate-400">15 Indexed Tags</span>
+        </div>
       </div>
       <div id="globalSearchTagPills" class="flex flex-wrap gap-1.5 text-[11px]"></div>
     </section>
@@ -1907,12 +1917,58 @@
     let GLOBAL_SEARCH_TAGS = [];
     let MKT_ACTIVE_PAYLOAD_OBJ = {};
 
+    function applyAdminTagsVisibilityUI(showAdmin) {
+      const pills = document.getElementById('globalSearchTagPills');
+      const searchInput = document.getElementById('globalScreenSearchInput');
+      const badge = document.getElementById('globalSearchCountBadge');
+      if (pills) pills.classList.toggle('hidden', !showAdmin);
+      if (searchInput) searchInput.classList.toggle('hidden', !showAdmin);
+      if (badge) {
+        badge.textContent = showAdmin
+          ? `${GLOBAL_SEARCH_TAGS.length} Indexed Tags`
+          : 'Tags Display: OFF';
+      }
+    }
+
+    async function saveTagsVisibilityToggles() {
+      const showAdmin = Boolean(document.getElementById('toggleAdminTagsChk')?.checked);
+      const showStorefront = Boolean(document.getElementById('toggleStorefrontTagsChk')?.checked);
+      applyAdminTagsVisibilityUI(showAdmin);
+      const res = await fetch('/api/v1/marketing/tags-visibility', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify({
+          show_admin_tags: showAdmin,
+          show_storefront_tags: showStorefront,
+        }),
+      });
+      if (!res.ok) {
+        alert('Could not save tags visibility toggle: ' + (await res.text()));
+      }
+    }
+
     async function loadGlobalSearchTags() {
-      const res = await fetch('/api/v1/marketing/search-tags', { headers: adminHeaders(false) });
-      if (!res.ok) return;
-      const data = await res.json();
-      GLOBAL_SEARCH_TAGS = data.tags || [];
+      const [tagsRes, visRes] = await Promise.all([
+        fetch('/api/v1/marketing/search-tags', { headers: adminHeaders(false) }),
+        fetch('/api/v1/marketing/tags-visibility', { headers: adminHeaders(false) }),
+      ]);
+      if (tagsRes.ok) {
+        const data = await tagsRes.json();
+        GLOBAL_SEARCH_TAGS = data.tags || [];
+      }
+      let showAdmin = true;
+      let showStorefront = true;
+      if (visRes.ok) {
+        const vis = await visRes.json();
+        showAdmin = vis.show_admin_tags !== false;
+        showStorefront = vis.show_storefront_tags !== false;
+      }
+      const chkAdm = document.getElementById('toggleAdminTagsChk');
+      const chkSf = document.getElementById('toggleStorefrontTagsChk');
+      if (chkAdm) chkAdm.checked = showAdmin;
+      if (chkSf) chkSf.checked = showStorefront;
       filterGlobalSearchTags();
+      applyAdminTagsVisibilityUI(showAdmin);
     }
 
     function filterGlobalSearchTags() {
