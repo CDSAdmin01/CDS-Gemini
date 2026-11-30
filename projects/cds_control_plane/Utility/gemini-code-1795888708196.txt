@@ -1,0 +1,19 @@
+@"
+# Secrets & Environment Config
+.env
+*.env
+!.env.example
+
+# Python Virtual Environments & Caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Patch Archives, Logs & Temp Outputs
+**/Utility/archive/
+**/Utility/_extracted_patch/
+**/Utility/*.zip
+**/bootstrap_output*.log
+**/*.output
+"@ | Set-Content -Path ".gitignore" -Encoding UTF8

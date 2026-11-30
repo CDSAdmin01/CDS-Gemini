@@ -70,10 +70,37 @@
       <button onclick="switchTab('docgate')" data-tab="docgate" class="studio-tab px-3.5 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white">
         7. Document Gate &amp; Purview
       </button>
+      <button onclick="switchTab('marketing')" data-tab="marketing" class="studio-tab px-3.5 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white">
+        8. Marketing &amp; UTM Launch
+      </button>
+      <button onclick="switchTab('marketing_ops')" data-tab="marketing_ops" class="studio-tab px-3.5 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white">
+        9. Marketing additional functions
+      </button>
+      <button onclick="switchTab('marketing_tables')" data-tab="marketing_tables" class="studio-tab px-3.5 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white">
+        10. Mkt tables
+      </button>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <!-- Global Screen & Capability Search Tags Bar -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-300 shrink-0">🔍 Quick Find Screen / Tag:</span>
+          <input
+            id="globalScreenSearchInput"
+            type="text"
+            oninput="filterGlobalSearchTags()"
+            placeholder="Search screens & features (e.g. Purview, Calendar, Distribution List, Dev Hours, UTM, GL Cost, RBAC)..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+          />
+        </div>
+        <span id="globalSearchCountBadge" class="text-[11px] font-mono text-slate-400 shrink-0">11 Indexed Tags</span>
+      </div>
+      <div id="globalSearchTagPills" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+    </section>
+
     <!-- Connection Status & Live KPI Strip -->
     <section id="kpiStrip" class="grid grid-cols-2 md:grid-cols-5 gap-4">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
@@ -656,6 +683,413 @@
       </div>
     </section>
 
+
+    <!-- =================================================================== -->
+    <!-- TAB 8: MARKETING CAMPAIGN, UTM LAUNCH & EXECUTIVE COPY STUDIO       -->
+    <!-- =================================================================== -->
+    <section id="tab-marketing" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">Go-To-Market (GTM) &amp; Dynamics 365 Attribution Engine</span>
+          <h2 class="text-xl font-bold text-white mt-0.5">Marketing Campaign, UTM Link Generator &amp; Release Broadcast Studio</h2>
+          <p id="mktSummaryBadge" class="text-xs text-slate-300 mt-1">Loading tracked GTM campaigns &amp; subscriber funnel...</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchTab('marketing_ops')" class="px-3.5 py-2 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold text-xs hover:bg-sky-500/30">
+            📅 Campaign Calendar &amp; Distribution Lists (Tab 9) →
+          </button>
+          <button onclick="switchTab('marketing_tables')" class="px-3.5 py-2 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-bold text-xs hover:bg-indigo-500/30">
+            🗄️ Underlying Mkt Tables (Tab 10) →
+          </button>
+          <button onclick="loadMarketingOverview()" class="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400">
+            Refresh Attribution Funnel
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-6 text-xs">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <div>
+              <span class="text-xs uppercase tracking-wider text-sky-300 font-semibold">1. Tracked UTM Campaign Builder</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">Launch Persona-Targeted Campaign</h3>
+            </div>
+            <form onsubmit="saveMarketingCampaign(event)" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-400 mb-1">Campaign Code *</label>
+                  <input name="campaign_code" required placeholder="CAMP-Q4-EXEC-04" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">Target SKU *</label>
+                  <input name="target_sku" value="CDS-AI-GATEWAY-PACK-V1" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Campaign Name *</label>
+                <input name="name" required placeholder="Enterprise AI Gateway Executive Outreach" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+              </div>
+              <div class="space-y-3 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+                <div>
+                  <label class="block text-slate-300 font-semibold mb-1.5">utm_source * <span class="text-slate-500 font-normal">(Multi-Select)</span></label>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-mono text-[11px]">
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_sources" value="linkedin" checked class="accent-sky-400" /> linkedin</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_sources" value="azure_cosell" class="accent-sky-400" /> azure_cosell</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_sources" value="databricks_partner" class="accent-sky-400" /> databricks_partner</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_sources" value="fabric_community" class="accent-sky-400" /> fabric_community</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_sources" value="direct_email" class="accent-sky-400" /> direct_email</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_sources" value="webinar" class="accent-sky-400" /> webinar</label>
+                  </div>
+                  <input name="custom_utm_source" placeholder="+ Optional custom utm_source (e.g., partner_portal)" class="mt-1.5 w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1 font-mono text-[11px]" />
+                </div>
+
+                <div>
+                  <label class="block text-slate-300 font-semibold mb-1.5">utm_medium * <span class="text-slate-500 font-normal">(Multi-Select)</span></label>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-mono text-[11px]">
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_mediums" value="paid_social" checked class="accent-sky-400" /> paid_social</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_mediums" value="organic_social" class="accent-sky-400" /> organic_social</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_mediums" value="marketplace" class="accent-sky-400" /> marketplace</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_mediums" value="cosell" class="accent-sky-400" /> cosell</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_mediums" value="email" class="accent-sky-400" /> email</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_mediums" value="cpc" class="accent-sky-400" /> cpc</label>
+                  </div>
+                  <input name="custom_utm_medium" placeholder="+ Optional custom utm_medium" class="mt-1.5 w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1 font-mono text-[11px]" />
+                </div>
+
+                <div>
+                  <label class="block text-slate-300 font-semibold mb-1.5">utm_campaign * <span class="text-slate-500 font-normal">(Multi-Select)</span></label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[11px]">
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_campaigns" value="cfo_finops_2026" class="accent-emerald-400" /> cfo_finops_2026</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_campaigns" value="purview_gate_2026" checked class="accent-emerald-400" /> purview_gate_2026</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_campaigns" value="iad_lakehouse_2026" class="accent-emerald-400" /> iad_lakehouse_2026</label>
+                    <label class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1 cursor-pointer"><input type="checkbox" name="utm_campaigns" value="q1_exec_roundtable" class="accent-emerald-400" /> q1_exec_roundtable</label>
+                  </div>
+                  <input name="custom_utm_campaign" placeholder="+ Optional custom utm_campaign (e.g., ai_gateway_q1)" class="mt-1.5 w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1 font-mono text-[11px]" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">GovernanceFirst™ Value Hook *</label>
+                <textarea name="value_hook" rows="2" required placeholder="Zero-PII RAG + Microsoft Purview Gate Manager + Hard Token FinOps Caps." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5"></textarea>
+              </div>
+              <div class="pt-2 border-t border-slate-800 space-y-2">
+                <div class="text-[11px] font-semibold text-amber-300">Supporting Documentation (Required) *</div>
+                <textarea name="business_justification" required rows="2" placeholder="Business Justification (target segment, GTM objective & pipeline goal)..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+                <textarea name="business_benefits" required rows="2" placeholder="Expected Business Benefits (qualified Dynamics 365 leads & trial ARR)..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-sky-500 text-slate-950 font-bold hover:bg-sky-400">
+                Save Campaign &amp; Generate UTM URL →
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <div>
+              <span class="text-xs uppercase tracking-wider text-amber-300 font-semibold">2. Release Alert Subscriber Broadcast</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">Notify Subscribed Prospects</h3>
+            </div>
+            <form onsubmit="sendReleaseBroadcastForm(event)" class="space-y-3">
+              <div>
+                <label class="block text-slate-400 mb-1">Email Subject *</label>
+                <input name="subject" required value="New Release: GovernanceFirst™ Asset Catalog & Microsoft Purview Gate Manager" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Announcement Headline *</label>
+                <input name="headline" required value="Now Live: Zero-Copy Data Products with Automated Purview Policy Gates" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Message Body *</label>
+                <textarea name="body_text" rows="3" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5">We have rolled out our Asset-Led Data Catalog, Microsoft Purview Gate Manager validation, and interactive ROI modeling on ClearDataSolutionsInc.net.</textarea>
+              </div>
+              <div class="pt-2 border-t border-slate-800 space-y-2">
+                <textarea name="business_justification" required rows="1" placeholder="Justification for subscriber release broadcast..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]">Notify opted-in storefront subscribers of new GovernanceFirst™ platform capabilities.</textarea>
+                <textarea name="business_benefits" required rows="1" placeholder="Expected engagement benefits..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]">Drives repeat storefront visits and 14-day trial activations.</textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-amber-400 text-slate-950 font-bold hover:bg-amber-300">
+                Send Release Broadcast &amp; Log Audit →
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5 text-xs">
+          <div id="mktCampaignsList" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =================================================================== -->
+    <!-- TAB 9: MARKETING ADDITIONAL FUNCTIONS (CALENDAR & DIST LISTS)       -->
+    <!-- =================================================================== -->
+    <section id="tab-marketing_ops" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-sky-500/35 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-sky-300 font-semibold">9. Marketing Additional Functions • RBAC-Governed Operations</span>
+          <h2 class="text-xl font-bold text-white mt-0.5">Campaign Calendar &amp; Campaign Response Distribution Lists</h2>
+          <p class="text-xs text-slate-300 mt-1">
+            Schedule multi-channel GTM flights, inspect responder distribution lists with drill-down detail, or jump directly to underlying Marketing tables under the same Admin RBAC security tier.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="toggleMktOpsSubView('calendar')" id="btnMktViewCal" class="px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 font-bold">
+            Create / View Campaign Calendar
+          </button>
+          <button onclick="toggleMktOpsSubView('dist')" id="btnMktViewDist" class="px-3.5 py-2 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-semibold">
+            Create / View Response Distribution Lists
+          </button>
+          <button onclick="switchTab('marketing_tables')" class="px-3.5 py-2 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 hover:bg-indigo-500/30 font-semibold">
+            Update Underlying Mkt Tables (Tab 10) →
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: CAMPAIGN CALENDAR -->
+      <div id="mktOpsCalendarView" class="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-base font-bold text-white">Create / Schedule Campaign Calendar Milestone</h3>
+          <form onsubmit="saveCalendarEventForm(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-400 mb-1">Calendar Event Code *</label>
+                <input name="event_code" required placeholder="CAL-2026-12-04" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Linked Campaign Code *</label>
+                <input name="campaign_code" value="CAMP-CFO-FINOPS-2026" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Milestone / Flight Title *</label>
+              <input name="title" required placeholder="Q1 Executive Round-Table & Live Sandbox Demo" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-slate-400 mb-1">Launch Date *</label>
+                <input name="scheduled_date" type="date" value="2026-12-10" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Budget ($)</label>
+                <input name="budget_usd" type="number" value="2500" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Status</label>
+                <select name="status" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2">
+                  <option value="SCHEDULED">SCHEDULED</option>
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="DRAFT">DRAFT</option>
+                  <option value="COMPLETED">COMPLETED</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-400 mb-1">Channel *</label>
+                <input name="channel" value="LinkedIn + Microsoft Co-Sell" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Owner Email *</label>
+                <input name="owner_email" value="pierre@cleardatasolutionsinc.net" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Target Audience &amp; Deliverables</label>
+              <textarea name="deliverables_notes" rows="2" placeholder="Target buyer personas, UTM link, and creative assets..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5"></textarea>
+            </div>
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="text-[11px] font-semibold text-amber-300">Mandatory Supporting Documentation *</div>
+              <textarea name="business_justification" required rows="1" placeholder="Business justification for calendar milestone..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+              <textarea name="business_benefits" required rows="1" placeholder="Expected pipeline / conversion benefits..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-sky-500 text-slate-950 font-bold hover:bg-sky-400">
+              Save to Campaign Calendar →
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">Campaign Calendar Schedule (`marketing_calendar`)</h3>
+            <button onclick="loadMarketingCalendar()" class="px-3 py-1 rounded bg-slate-800 text-sky-300 hover:bg-slate-700">Refresh</button>
+          </div>
+          <div id="mktCalendarListContainer" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: CAMPAIGNS RESPONSE DISTRIBUTION LIST + DETAIL INSPECTOR -->
+      <div id="mktOpsDistView" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Create Distribution List -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+            <h3 class="text-base font-bold text-white">Create Campaign Response Distribution List</h3>
+            <form onsubmit="saveDistributionListForm(event)" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-400 mb-1">List Code *</label>
+                  <input name="list_code" required placeholder="DIST-EXEC-04" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">Linked Campaign</label>
+                  <input name="linked_campaign_code" value="CAMP-CFO-FINOPS-2026" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Distribution List Name *</label>
+                <input name="name" required placeholder="Enterprise AI & FinOps Evaluation Cohort" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Auto-Enrollment / Routing Rule</label>
+                <input name="auto_sync_rule" placeholder="Auto-enroll responders from UTM campaign links" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+              </div>
+              <div class="pt-2 border-t border-slate-800 space-y-2">
+                <textarea name="business_justification" required rows="1" placeholder="Justification for creating distribution list..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+                <textarea name="business_benefits" required rows="1" placeholder="Expected follow-up & nurturing benefits..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">
+                Create Distribution List →
+              </button>
+            </form>
+          </div>
+
+          <!-- Distribution Lists Selector -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+            <h3 class="text-base font-bold text-white">Distribution Lists (Select Item to View Detail)</h3>
+            <div id="mktDistListsMaster" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Selected Distribution List Detail Inspector -->
+        <div class="lg:col-span-7 bg-slate-900 border border-emerald-500/35 rounded-2xl p-6 space-y-4">
+          <div id="mktDistDetailPanel">
+            <div class="text-slate-400">Select a Campaign Response Distribution List on the left to inspect its responders, interaction history, and add contacts.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 10: MKT TABLES (UNDERLYING MARKETING TABLES & RBAC EDITOR)      -->
+    <!-- =================================================================== -->
+    <section id="tab-marketing_tables" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">10. Mkt Tables • Secured by Admin RBAC Groups (Tab 5) &amp; Supporting Docs</span>
+          <h2 class="text-xl font-bold text-white mt-0.5">Underlying Marketing Dataverse Tables Editor</h2>
+          <p id="mktTablesRbacBadge" class="text-xs text-slate-300 mt-1">
+            Create, edit, or inspect raw records across <code>marketing_campaigns</code>, <code>marketing_calendar</code>, <code>marketing_distribution_lists</code>, and <code>cds_intent_signals</code>.
+          </p>
+        </div>
+        <button onclick="loadUnderlyingMarketingTables()" class="px-4 py-2 rounded-lg bg-indigo-500 text-white font-bold text-xs hover:bg-indigo-400">
+          Refresh Marketing Tables
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
+        <!-- Left 5 Cols: Structured Form Editor (Underlying JSON Hidden Automatically) -->
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">Edit / Create Marketing Table Record</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Auto-Serialized</span>
+          </div>
+          <form onsubmit="saveMarketingTableRecordForm(event)" class="space-y-3">
+            <input type="hidden" id="mktTblRecordId" />
+            <input type="hidden" id="mktTblPayload" />
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-400 mb-1">Target Table *</label>
+                <select id="mktTblDomain" onchange="syncFormFieldsToHiddenJson()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono">
+                  <option value="marketing_campaigns">marketing_campaigns</option>
+                  <option value="marketing_calendar">marketing_calendar</option>
+                  <option value="marketing_distribution_lists">marketing_distribution_lists</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Record Key *</label>
+                <input id="mktTblName" oninput="syncFormFieldsToHiddenJson()" required placeholder="mkt_camp_custom_01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-slate-400 mb-1">Display Title / Label *</label>
+                <input id="mktTblLabel" oninput="syncFormFieldsToHiddenJson()" required placeholder="Executive Outreach Wave" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Status</label>
+                <select id="mktTblActive" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2">
+                  <option value="true">Active</option>
+                  <option value="false">Archived</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Structured Business Fields (No Raw JSON Needed) -->
+            <div class="grid grid-cols-2 gap-3 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div>
+                <label class="block text-slate-400 mb-1">Code (Campaign / Event / List)</label>
+                <input id="mktTblFieldCode" oninput="syncFormFieldsToHiddenJson()" placeholder="CAMP-CUSTOM-01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Target SKU / Linked Campaign</label>
+                <input id="mktTblFieldRef" oninput="syncFormFieldsToHiddenJson()" placeholder="CDS-AI-GATEWAY-PACK-V1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Primary UTM Source / Channel</label>
+                <input id="mktTblFieldChannel" oninput="syncFormFieldsToHiddenJson()" placeholder="linkedin" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">UTM Campaign / Launch Date</label>
+                <input id="mktTblFieldTagOrDate" oninput="syncFormFieldsToHiddenJson()" placeholder="exec_wave_01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-slate-400 mb-1">Value Hook / Deliverables / Routing Rule</label>
+                <input id="mktTblFieldNotes" oninput="syncFormFieldsToHiddenJson()" placeholder="GovernanceFirst™ value proposition or distribution routing rule..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5" />
+              </div>
+            </div>
+
+            <!-- Optional Collapsed Advanced Payload Inspector -->
+            <details class="bg-slate-950/60 border border-slate-800 rounded-lg px-3 py-2 text-[11px] text-slate-400">
+              <summary class="cursor-pointer font-semibold text-slate-300 select-none">Advanced: Inspect Underlying Dataverse Payload (Hidden by Default)</summary>
+              <pre id="mktTblJsonPreview" class="mt-2 text-[10px] font-mono text-sky-300 overflow-x-auto whitespace-pre-wrap">{}</pre>
+            </details>
+
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="text-[11px] font-semibold text-amber-300">Mandatory Supporting Documentation *</div>
+              <textarea id="mktTblJustification" required rows="1" placeholder="Business Justification for table update..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+              <textarea id="mktTblBenefits" required rows="1" placeholder="Quantified Business Benefits..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px]"></textarea>
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 py-2.5 rounded-lg bg-indigo-500 text-white font-bold hover:bg-indigo-400">
+                Save Table Row →
+              </button>
+              <button type="button" onclick="clearMarketingTableEditor()" class="px-3 py-2.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">
+                New
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right 7 Cols: Live Underlying Marketing Tables Browser -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-sky-300">Underlying `cds_iad_configs` Marketing Rows (Click Row to Edit)</h3>
+              <select id="mktTblFilterSel" onchange="renderUnderlyingMktIadRows()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs">
+                <option value="ALL">All Marketing Tables</option>
+                <option value="marketing_campaigns">marketing_campaigns</option>
+                <option value="marketing_calendar">marketing_calendar</option>
+                <option value="marketing_distribution_lists">marketing_distribution_lists</option>
+              </select>
+            </div>
+            <div id="mktUnderlyingRowsContainer" class="space-y-2 max-h-[340px] overflow-y-auto"></div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-emerald-300">Underlying `cds_intent_signals` Attribution Table (Read-Only Telemetry)</h3>
+            <div id="mktUnderlyingSignalsContainer" class="overflow-x-auto max-h-[240px]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -675,7 +1109,7 @@
     }
 
     function switchTab(tabName) {
-      ['scenarios', 'catalog', 'iad', 'trials', 'rbac', 'solutions', 'docgate'].forEach(t => {
+      ['scenarios', 'catalog', 'iad', 'trials', 'rbac', 'solutions', 'docgate', 'marketing', 'marketing_ops', 'marketing_tables'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tabName);
       });
@@ -707,6 +1141,11 @@
       await loadBackendSolutions();
       await loadGovernanceDocs();
       await loadDocGovernanceMatrix();
+      await loadMarketingOverview();
+      await loadMarketingCalendar();
+      await loadCampaignDistributionLists();
+      await loadUnderlyingMarketingTables();
+      await loadGlobalSearchTags();
     }
 
     async function removeUserGroup(userId) {
@@ -723,6 +1162,11 @@
       await loadBackendSolutions();
       await loadGovernanceDocs();
       await loadDocGovernanceMatrix();
+      await loadMarketingOverview();
+      await loadMarketingCalendar();
+      await loadCampaignDistributionLists();
+      await loadUnderlyingMarketingTables();
+      await loadGlobalSearchTags();
     }
 
     async function loadRbacContext() {
@@ -737,7 +1181,7 @@
           : 'Role: Non-Admin (Read Restricted)';
       }
       const rawTabs = Array.isArray(caller.studio_tabs) && caller.studio_tabs.length ? caller.studio_tabs : ['trials'];
-      const allowedTabs = rawTabs.includes('catalog') ? Array.from(new Set([...rawTabs, 'solutions', 'docgate'])) : rawTabs;
+      const allowedTabs = rawTabs.includes('catalog') ? Array.from(new Set([...rawTabs, 'solutions', 'docgate', 'marketing', 'marketing_ops', 'marketing_tables'])) : rawTabs;
       document.querySelectorAll('.studio-tab').forEach(btn => {
         const t = btn.getAttribute('data-tab');
         btn.classList.toggle('hidden', !allowedTabs.includes(t));
@@ -917,6 +1361,11 @@
       await loadBackendSolutions();
       await loadGovernanceDocs();
       await loadDocGovernanceMatrix();
+      await loadMarketingOverview();
+      await loadMarketingCalendar();
+      await loadCampaignDistributionLists();
+      await loadUnderlyingMarketingTables();
+      await loadGlobalSearchTags();
     }
 
     async function createBackendSolution(e) {
@@ -949,6 +1398,11 @@
       await loadBackendSolutions();
       await loadGovernanceDocs();
       await loadDocGovernanceMatrix();
+      await loadMarketingOverview();
+      await loadMarketingCalendar();
+      await loadCampaignDistributionLists();
+      await loadUnderlyingMarketingTables();
+      await loadGlobalSearchTags();
     }
 
 
@@ -1102,6 +1556,548 @@
       await loadDocGovernanceMatrix();
       await loadGovernanceDocs();
       await loadDocGovernanceMatrix();
+      await loadMarketingOverview();
+      await loadMarketingCalendar();
+      await loadCampaignDistributionLists();
+      await loadUnderlyingMarketingTables();
+      await loadGlobalSearchTags();
+    }
+
+
+    function copyTextToClipboard(txt, label = 'Copied!') {
+      navigator.clipboard?.writeText(txt);
+      alert(label + '\n\n' + txt);
+    }
+
+    async function loadMarketingOverview() {
+      const res = await fetch('/api/v1/marketing/overview', { headers: adminHeaders(false) });
+      if (!res.ok) return;
+      const data = await res.json();
+      const badge = document.getElementById('mktSummaryBadge');
+      if (badge) {
+        badge.textContent = `${data.total_campaigns || 0} Active GTM Campaigns • ${data.total_subscribers || 0} Release Alert Subscribers • Live Dynamics 365 UTM Attribution`;
+      }
+      const box = document.getElementById('mktCampaignsList');
+      if (!box) return;
+      box.innerHTML = (data.campaigns || []).map(c => {
+        const m = c.metrics || {};
+        const url = c.tracked_url || '';
+        const liCopy = (c.linkedin_post || '').replace(/\\n/g, '\n');
+        const emBody = (c.email_body || '').replace(/\\n/g, '\n').replace('{{CampaignUrl}}', url);
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-800 pb-2.5">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-emerald-300 font-bold">${c.campaign_code}</span>
+                  <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 text-[10px] font-semibold">${c.target_persona}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 font-mono text-[10px] text-sky-300">${c.target_sku}</span>
+                </div>
+                <div class="text-base font-bold text-white mt-1">${c.name}</div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+                <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1">
+                  <div class="text-slate-400">Signals</div>
+                  <div class="font-bold text-sky-300">${m.signals_count || 0}</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1">
+                  <div class="text-slate-400">CRM Leads</div>
+                  <div class="font-bold text-emerald-300">${m.verified_leads_count || 0}</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1">
+                  <div class="text-slate-400">Trial ARR</div>
+                  <div class="font-bold text-amber-300">$${(m.attributed_arr_usd || 0).toLocaleString('en-US')}</div>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-slate-300 leading-relaxed">${c.value_hook || ''}</p>
+
+            <div class="space-y-1.5">
+              ${(c.tracked_urls && c.tracked_urls.length ? c.tracked_urls : [{ url }]).map(item => `
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-2 flex items-center justify-between gap-2">
+                  <code class="text-[11px] text-sky-300 truncate">${item.url}</code>
+                  <button type="button" onclick="copyTextToClipboard('${item.url.replace(/'/g, "\'")}', 'Tracked UTM Link copied!')" class="shrink-0 px-2.5 py-1 rounded bg-sky-500/20 text-sky-200 hover:bg-sky-500/30 font-semibold">
+                    Copy Link
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            ${(liCopy || emBody) ? `
+              <div class="flex flex-wrap gap-2 pt-1">
+                ${liCopy ? `<button type="button" onclick="copyTextToClipboard(${JSON.stringify(liCopy + '\n\n' + url)}, 'LinkedIn Executive Post copied!')" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 hover:bg-indigo-500/30 font-semibold">Copy LinkedIn Post + UTM Link</button>` : ''}
+                ${emBody ? `<button type="button" onclick="copyTextToClipboard(${JSON.stringify('Subject: ' + (c.email_subject || '') + '\n\n' + emBody)}, 'Outbound Executive Email copied!')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/30 font-semibold">Copy Outbound Email Template</button>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveMarketingCampaign(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const raw = Object.fromEntries(fd.entries());
+      const utm_sources = fd.getAll('utm_sources');
+      if (raw.custom_utm_source && raw.custom_utm_source.trim()) utm_sources.push(raw.custom_utm_source.trim());
+      const utm_mediums = fd.getAll('utm_mediums');
+      if (raw.custom_utm_medium && raw.custom_utm_medium.trim()) utm_mediums.push(raw.custom_utm_medium.trim());
+      const utm_campaigns = fd.getAll('utm_campaigns');
+      if (raw.custom_utm_campaign && raw.custom_utm_campaign.trim()) utm_campaigns.push(raw.custom_utm_campaign.trim());
+
+      const body = {
+        campaign_code: raw.campaign_code,
+        name: raw.name,
+        target_sku: raw.target_sku,
+        utm_source: utm_sources[0] || 'linkedin',
+        utm_medium: utm_mediums[0] || 'paid_social',
+        utm_campaign: utm_campaigns[0] || 'campaign_2026',
+        utm_sources,
+        utm_mediums,
+        utm_campaigns,
+        value_hook: raw.value_hook,
+        supporting_documentation: {
+          business_justification: raw.business_justification,
+          business_benefits: raw.business_benefits,
+          approved_by: (document.getElementById('studioAdminEmail')?.value || '').trim(),
+        },
+      };
+      const res = await fetch('/api/v1/marketing/campaigns', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        alert('Error saving campaign: ' + (await res.text()));
+        return;
+      }
+      e.target.reset();
+      await loadMarketingOverview();
+      await loadGovernanceDocs();
+    }
+
+    async function sendReleaseBroadcastForm(e) {
+      e.preventDefault();
+      const raw = Object.fromEntries(new FormData(e.target).entries());
+      const body = {
+        subject: raw.subject,
+        headline: raw.headline,
+        body_text: raw.body_text,
+        supporting_documentation: {
+          business_justification: raw.business_justification,
+          business_benefits: raw.business_benefits,
+          approved_by: (document.getElementById('studioAdminEmail')?.value || '').trim(),
+        },
+      };
+      const res = await fetch('/api/v1/marketing/broadcast', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        alert('Error sending broadcast: ' + (await res.text()));
+        return;
+      }
+      const data = await res.json();
+      alert(`Release broadcast sent to ${data.recipient_count} subscriber(s) and logged in Dataverse!`);
+      await loadGovernanceDocs();
+    }
+
+
+    let MKT_DIST_LISTS_CACHE = [];
+    let MKT_UNDERLYING_CACHE = [];
+
+    function toggleMktOpsSubView(viewName) {
+      const calEl = document.getElementById('mktOpsCalendarView');
+      const distEl = document.getElementById('mktOpsDistView');
+      const btnCal = document.getElementById('btnMktViewCal');
+      const btnDist = document.getElementById('btnMktViewDist');
+      if (!calEl || !distEl) return;
+      const isCal = viewName === 'calendar';
+      calEl.classList.toggle('hidden', !isCal);
+      distEl.classList.toggle('hidden', isCal);
+      btnCal.className = isCal
+        ? 'px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 font-bold'
+        : 'px-3.5 py-2 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-semibold';
+      btnDist.className = !isCal
+        ? 'px-3.5 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold'
+        : 'px-3.5 py-2 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-semibold';
+    }
+
+    async function loadMarketingCalendar() {
+      const res = await fetch('/api/v1/marketing/calendar', { headers: adminHeaders(false) });
+      if (!res.ok) return;
+      const data = await res.json();
+      const box = document.getElementById('mktCalendarListContainer');
+      if (!box) return;
+      box.innerHTML = (data.events || []).map(ev => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-sky-300 font-bold">${ev.scheduled_date || ''}</span>
+              <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-mono text-[10px]">${ev.campaign_code || ''}</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold">${ev.status || 'SCHEDULED'}</span>
+            </div>
+            <span class="font-mono text-amber-300 font-semibold">$${(ev.budget_usd || 0).toLocaleString('en-US')}</span>
+          </div>
+          <div class="text-sm font-bold text-white">${ev.title || ''}</div>
+          <div class="text-slate-400"><strong>Channel:</strong> ${ev.channel || ''} • <strong>Owner:</strong> ${ev.owner_email || ''}</div>
+          <div class="text-slate-300">${ev.deliverables_notes || ''}</div>
+        </div>
+      `).join('') || '<div class="text-slate-400">No Campaign Calendar events found.</div>';
+    }
+
+    async function saveCalendarEventForm(e) {
+      e.preventDefault();
+      const raw = Object.fromEntries(new FormData(e.target).entries());
+      const body = {
+        event_code: raw.event_code,
+        campaign_code: raw.campaign_code,
+        title: raw.title,
+        channel: raw.channel,
+        scheduled_date: raw.scheduled_date,
+        owner_email: raw.owner_email,
+        budget_usd: parseFloat(raw.budget_usd) || 0,
+        status: raw.status,
+        deliverables_notes: raw.deliverables_notes,
+        supporting_documentation: {
+          business_justification: raw.business_justification,
+          business_benefits: raw.business_benefits,
+          approved_by: (document.getElementById('studioAdminEmail')?.value || '').trim(),
+        },
+      };
+      const res = await fetch('/api/v1/marketing/calendar', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        alert('Error saving calendar milestone: ' + (await res.text()));
+        return;
+      }
+      e.target.reset();
+      await loadMarketingCalendar();
+      await loadUnderlyingMarketingTables();
+      await loadGlobalSearchTags();
+    }
+
+    function selectDistributionListDetail(idx) {
+      const dl = MKT_DIST_LISTS_CACHE[idx];
+      const panel = document.getElementById('mktDistDetailPanel');
+      if (!dl || !panel) return;
+      const members = dl.members || [];
+      panel.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-emerald-300 font-bold">${dl.list_code}</span>
+                <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-mono text-[10px]">Campaign: ${dl.linked_campaign_code}</span>
+              </div>
+              <h3 class="text-lg font-bold text-white mt-1">${dl.name}</h3>
+              <p class="text-slate-400 mt-0.5">${dl.auto_sync_rule || ''}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">${members.length} Responders</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-1.5 pr-3">Responder</th>
+                  <th class="py-1.5 pr-3">Company / Role</th>
+                  <th class="py-1.5 pr-3">Status</th>
+                  <th class="py-1.5">Last Interaction</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${members.map(m => `
+                  <tr class="border-b border-slate-800/60">
+                    <td class="py-2 pr-3">
+                      <div class="font-semibold text-white">${m.full_name || ''}</div>
+                      <div class="font-mono text-sky-300">${m.email || ''}</div>
+                    </td>
+                    <td class="py-2 pr-3 text-slate-300">${m.company || ''}<br/><span class="text-slate-500">${m.role || ''}</span></td>
+                    <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">${m.response_status || ''}</span></td>
+                    <td class="py-2 text-slate-300">${m.last_interaction || ''}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <form onsubmit="addMemberToDistListForm(event, '${dl.list_code}', ${idx})" class="pt-3 border-t border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-2">
+            <input name="full_name" required placeholder="Full Name *" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5" />
+            <input name="email" type="email" required placeholder="Work Email *" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono" />
+            <input name="company" placeholder="Company" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5" />
+            <button type="submit" class="py-1.5 px-3 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">
+              + Add Responder
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    async function addMemberToDistListForm(e, listCode, idx) {
+      e.preventDefault();
+      const raw = Object.fromEntries(new FormData(e.target).entries());
+      const res = await fetch(`/api/v1/marketing/distribution-lists/${encodeURIComponent(listCode)}/members`, {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify(raw),
+      });
+      if (!res.ok) {
+        alert('Error adding responder: ' + (await res.text()));
+        return;
+      }
+      await loadCampaignDistributionLists(idx);
+    }
+
+    async function loadCampaignDistributionLists(selectedIdx = 0) {
+      const res = await fetch('/api/v1/marketing/distribution-lists', { headers: adminHeaders(false) });
+      if (!res.ok) return;
+      const data = await res.json();
+      MKT_DIST_LISTS_CACHE = data.distribution_lists || [];
+      const master = document.getElementById('mktDistListsMaster');
+      if (!master) return;
+      master.innerHTML = MKT_DIST_LISTS_CACHE.map((dl, idx) => `
+        <div onclick="selectDistributionListDetail(${idx})" class="cursor-pointer bg-slate-950 border border-slate-800 hover:border-emerald-400/50 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="font-mono text-[10px] text-emerald-300">${dl.list_code} • ${dl.linked_campaign_code}</div>
+            <div class="font-bold text-white mt-0.5">${dl.name}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-sky-300">${dl.member_count || 0} →</span>
+        </div>
+      `).join('');
+      if (MKT_DIST_LISTS_CACHE.length) {
+        selectDistributionListDetail(Math.min(selectedIdx, MKT_DIST_LISTS_CACHE.length - 1));
+      }
+    }
+
+    async function saveDistributionListForm(e) {
+      e.preventDefault();
+      const raw = Object.fromEntries(new FormData(e.target).entries());
+      const body = {
+        list_code: raw.list_code,
+        name: raw.name,
+        linked_campaign_code: raw.linked_campaign_code,
+        auto_sync_rule: raw.auto_sync_rule,
+        supporting_documentation: {
+          business_justification: raw.business_justification,
+          business_benefits: raw.business_benefits,
+          approved_by: (document.getElementById('studioAdminEmail')?.value || '').trim(),
+        },
+      };
+      const res = await fetch('/api/v1/marketing/distribution-lists', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        alert('Error saving distribution list: ' + (await res.text()));
+        return;
+      }
+      e.target.reset();
+      await loadCampaignDistributionLists(0);
+      await loadUnderlyingMarketingTables();
+      await loadGlobalSearchTags();
+    }
+
+    let GLOBAL_SEARCH_TAGS = [];
+    let MKT_ACTIVE_PAYLOAD_OBJ = {};
+
+    async function loadGlobalSearchTags() {
+      const res = await fetch('/api/v1/marketing/search-tags', { headers: adminHeaders(false) });
+      if (!res.ok) return;
+      const data = await res.json();
+      GLOBAL_SEARCH_TAGS = data.tags || [];
+      filterGlobalSearchTags();
+    }
+
+    function filterGlobalSearchTags() {
+      const q = (document.getElementById('globalScreenSearchInput')?.value || '').trim().toLowerCase();
+      const box = document.getElementById('globalSearchTagPills');
+      const badge = document.getElementById('globalSearchCountBadge');
+      if (!box) return;
+      const matches = GLOBAL_SEARCH_TAGS.filter(t => {
+        if (!q) return true;
+        const hay = [t.tag, t.surface, t.description, ...(t.keywords || [])].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+      if (badge) badge.textContent = `${matches.length} Matching Tag(s)`;
+      box.innerHTML = matches.map(t => {
+        const isStorefront = t.target_tab === 'storefront';
+        return isStorefront
+          ? `<a href="http://127.0.0.1:8000/ui" target="_blank" title="${t.description}" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/25 font-semibold"># ${t.tag} ↗</a>`
+          : `<button type="button" onclick="switchTab('${t.target_tab}')" title="${t.description}" class="px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-200 hover:bg-sky-500/25 font-semibold"># ${t.tag}</button>`;
+      }).join('');
+    }
+
+    function syncFormFieldsToHiddenJson() {
+      const dom = document.getElementById('mktTblDomain')?.value || 'marketing_campaigns';
+      const label = document.getElementById('mktTblLabel')?.value.trim() || '';
+      const code = document.getElementById('mktTblFieldCode')?.value.trim() || '';
+      const ref = document.getElementById('mktTblFieldRef')?.value.trim() || '';
+      const chan = document.getElementById('mktTblFieldChannel')?.value.trim() || '';
+      const tagOrDate = document.getElementById('mktTblFieldTagOrDate')?.value.trim() || '';
+      const notes = document.getElementById('mktTblFieldNotes')?.value.trim() || '';
+
+      const merged = { ...MKT_ACTIVE_PAYLOAD_OBJ, name: label, title: label };
+      if (dom === 'marketing_campaigns') {
+        if (code) merged.campaign_code = code;
+        if (ref) merged.target_sku = ref;
+        if (chan) merged.utm_source = chan;
+        if (tagOrDate) merged.utm_campaign = tagOrDate;
+        if (notes) merged.value_hook = notes;
+      } else if (dom === 'marketing_calendar') {
+        if (code) merged.event_code = code;
+        if (ref) merged.campaign_code = ref;
+        if (chan) merged.channel = chan;
+        if (tagOrDate) merged.scheduled_date = tagOrDate;
+        if (notes) merged.deliverables_notes = notes;
+      } else if (dom === 'marketing_distribution_lists') {
+        if (code) merged.list_code = code;
+        if (ref) merged.linked_campaign_code = ref;
+        if (chan) merged.routing_owner = chan;
+        if (notes) merged.auto_sync_rule = notes;
+      }
+      MKT_ACTIVE_PAYLOAD_OBJ = merged;
+      const serialized = JSON.stringify(merged, null, 2);
+      const hiddenEl = document.getElementById('mktTblPayload');
+      if (hiddenEl) hiddenEl.value = serialized;
+      const prevEl = document.getElementById('mktTblJsonPreview');
+      if (prevEl) prevEl.textContent = serialized;
+    }
+
+    function clearMarketingTableEditor() {
+      MKT_ACTIVE_PAYLOAD_OBJ = {};
+      document.getElementById('mktTblRecordId').value = '';
+      document.getElementById('mktTblName').value = '';
+      document.getElementById('mktTblLabel').value = '';
+      document.getElementById('mktTblFieldCode').value = '';
+      document.getElementById('mktTblFieldRef').value = '';
+      document.getElementById('mktTblFieldChannel').value = '';
+      document.getElementById('mktTblFieldTagOrDate').value = '';
+      document.getElementById('mktTblFieldNotes').value = '';
+      syncFormFieldsToHiddenJson();
+    }
+
+    function loadMktTableRowIntoEditor(idx) {
+      const row = MKT_UNDERLYING_CACHE[idx];
+      if (!row) return;
+      document.getElementById('mktTblRecordId').value = row.cds_iad_configid || '';
+      document.getElementById('mktTblDomain').value = row.cds_domain || 'marketing_campaigns';
+      document.getElementById('mktTblName').value = row.cds_name || '';
+      document.getElementById('mktTblLabel').value = row.cds_label || '';
+      document.getElementById('mktTblActive').value = row.cds_is_active ? 'true' : 'false';
+      let p = {};
+      try {
+        p = JSON.parse(row.cds_payload_json || '{}');
+      } catch (e) {
+        p = {};
+      }
+      MKT_ACTIVE_PAYLOAD_OBJ = p;
+      document.getElementById('mktTblFieldCode').value = p.campaign_code || p.event_code || p.list_code || '';
+      document.getElementById('mktTblFieldRef').value = p.target_sku || p.campaign_code || p.linked_campaign_code || '';
+      document.getElementById('mktTblFieldChannel').value = p.utm_source || p.channel || p.routing_owner || '';
+      document.getElementById('mktTblFieldTagOrDate').value = p.utm_campaign || p.scheduled_date || p.status || '';
+      document.getElementById('mktTblFieldNotes').value = p.value_hook || p.deliverables_notes || p.auto_sync_rule || '';
+      syncFormFieldsToHiddenJson();
+    }
+
+    function renderUnderlyingMktIadRows() {
+      const domFilter = document.getElementById('mktTblFilterSel')?.value || 'ALL';
+      const box = document.getElementById('mktUnderlyingRowsContainer');
+      if (!box) return;
+      const filtered = MKT_UNDERLYING_CACHE
+        .map((r, idx) => ({ ...r, _idx: idx }))
+        .filter(r => domFilter === 'ALL' || r.cds_domain === domFilter);
+
+      box.innerHTML = filtered.map(r => `
+        <div onclick="loadMktTableRowIntoEditor(${r._idx})" class="cursor-pointer bg-slate-950 border border-slate-800 hover:border-indigo-400/50 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-mono text-[10px]">${r.cds_domain}</span>
+              <span class="font-mono text-sky-300 font-semibold">${r.cds_name}</span>
+            </div>
+            <div class="text-slate-200 font-medium mt-1">${r.cds_label}</div>
+          </div>
+          <span class="text-[11px] text-indigo-300 font-semibold">Edit Row →</span>
+        </div>
+      `).join('') || '<div class="text-slate-400">No records in selected table.</div>';
+    }
+
+    async function loadUnderlyingMarketingTables() {
+      const res = await fetch('/api/v1/marketing/tables', { headers: adminHeaders(false) });
+      if (!res.ok) return;
+      const data = await res.json();
+      MKT_UNDERLYING_CACHE = data.iad_marketing_records || [];
+      renderUnderlyingMktIadRows();
+
+      const sigBox = document.getElementById('mktUnderlyingSignalsContainer');
+      if (sigBox) {
+        const sigs = data.intent_signals || [];
+        sigBox.innerHTML = `
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-1.5 pr-3">Signal</th>
+                <th class="py-1.5 pr-3">Visitor</th>
+                <th class="py-1.5 pr-3">UTM Campaign</th>
+                <th class="py-1.5">Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sigs.map(s => `
+                <tr class="border-b border-slate-800/60">
+                  <td class="py-1.5 pr-3 font-mono text-sky-300">${s.cds_cta_source || s.cds_name}</td>
+                  <td class="py-1.5 pr-3 text-slate-200">${s.cds_visitor_email || 'Anonymous'}</td>
+                  <td class="py-1.5 pr-3 font-mono text-amber-300">${s.cds_utm_campaign || '—'}</td>
+                  <td class="py-1.5 text-slate-400">${s.cds_referral_detail || ''}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    async function saveMarketingTableRecordForm(e) {
+      e.preventDefault();
+      let parsedPayload = {};
+      try {
+        parsedPayload = JSON.parse(document.getElementById('mktTblPayload').value);
+      } catch (err) {
+        alert('Invalid JSON in Table Row JSON field.');
+        return;
+      }
+      const res = await fetch('/api/v1/marketing/tables/record', {
+        method: 'POST',
+        headers: adminHeaders(true),
+        body: JSON.stringify({
+          record_id: document.getElementById('mktTblRecordId').value.trim() || null,
+          domain: document.getElementById('mktTblDomain').value,
+          cds_name: document.getElementById('mktTblName').value.trim(),
+          cds_label: document.getElementById('mktTblLabel').value.trim(),
+          cds_is_active: document.getElementById('mktTblActive').value === 'true',
+          payload: parsedPayload,
+          supporting_documentation: {
+            business_justification: document.getElementById('mktTblJustification').value.trim(),
+            business_benefits: document.getElementById('mktTblBenefits').value.trim(),
+            approved_by: (document.getElementById('studioAdminEmail')?.value || '').trim(),
+          },
+        }),
+      });
+      if (!res.ok) {
+        alert('Error updating Marketing table: ' + (await res.text()));
+        return;
+      }
+      alert('Underlying Marketing table updated and audit dossier logged!');
+      await loadUnderlyingMarketingTables();
+      await loadMarketingOverview();
+      await loadMarketingCalendar();
+      await loadCampaignDistributionLists();
     }
 
     async function refreshAllStudioData() {
@@ -1127,6 +2123,11 @@
       await loadBackendSolutions();
       await loadGovernanceDocs();
       await loadDocGovernanceMatrix();
+      await loadMarketingOverview();
+      await loadMarketingCalendar();
+      await loadCampaignDistributionLists();
+      await loadUnderlyingMarketingTables();
+      await loadGlobalSearchTags();
     }
 
     async function loadTaxonomyDropdowns() {

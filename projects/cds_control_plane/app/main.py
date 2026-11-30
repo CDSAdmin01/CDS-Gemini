@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
-from app.routers import doc_governance, solutions, studio, advisor, discovery, environments, partners, products
+from app.routers import marketing, doc_governance, solutions, studio, advisor, discovery, environments, partners, products
 
 app = FastAPI(
     title="CDS Governance-First Marketplace Control Plane",
@@ -10,6 +10,7 @@ app = FastAPI(
     description="Control Plane API & GUI for intent-driven catalog discovery, partner co-sell onboarding, multi-cloud governance, and Unity Catalog.",
 )
 
+app.include_router(marketing.router)
 app.include_router(doc_governance.router)
 app.include_router(solutions.router)
 app.include_router(studio.router)

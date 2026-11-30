@@ -62,9 +62,9 @@ def ensure_routers_wired() -> None:
         txt = "import os\n" + txt
         changed = True
 
-    for pub_r in ("advisor", "solutions", "doc_governance"):
-        if pub_r not in txt and "from app.routers import " in txt:
-            txt = txt.replace("from app.routers import ", f"from app.routers import {pub_r}, ", 1)
+    for pub_r in ("advisor", "solutions", "doc_governance", "marketing"):
+        if f"import {pub_r}" not in txt and f"{pub_r}," not in txt:
+            txt = f"from app.routers import {pub_r}\n" + txt
             changed = True
         if f"app.include_router({pub_r}.router)" not in txt and "app.include_router(" in txt:
             txt = txt.replace("app.include_router(", f"app.include_router({pub_r}.router)\napp.include_router(", 1)
