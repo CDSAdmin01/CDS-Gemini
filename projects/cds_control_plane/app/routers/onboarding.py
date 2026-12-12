@@ -2012,8 +2012,12 @@ class ResetPasswordRequest(BaseModel):
 
 
 def _ensure_user_accounts_table(db: Session) -> None:
-    """Creates gf_user_accounts if not present and seeds the Principal Admin account if missing."""
+    """Creates ORM tables + gf_user_accounts if not present and seeds the Principal Admin account if missing."""
     from sqlalchemy import text
+    try:
+        Base.metadata.create_all(bind=db.get_bind())
+    except Exception:
+        pass
     db.execute(text("""
         CREATE TABLE IF NOT EXISTS gf_user_accounts (
             user_id VARCHAR(120) PRIMARY KEY,
