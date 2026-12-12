@@ -3870,6 +3870,10 @@ def admin_onboarding_console(request: Request):
         <div class="nav-top"><span class="nav-title">D365 &amp; Entra ID Connector</span><span class="pill p-team">DATAVERSE</span></div>
         <div class="nav-desc">Configure Entra Tenant credentials, test WhoAmI &amp; simulate D365 webhook events.</div>
       </div>
+      <div class="nav-card" id="adm-nav-pane-adm-product-import" onclick="activateAdminPane('pane-adm-product-import')">
+        <div class="nav-top"><span class="nav-title">Import Product File (JSON)</span><span class="pill p-ok">CATALOG</span></div>
+        <div class="nav-desc">Upload Solution Catalog product files with safe INSERT-IF-NOT-EXISTS protection.</div>
+      </div>
       <div class="sec-hdr">4. QUICK EXITS</div>
       <a class="nav-card" href="/home">
         <div class="nav-top"><span class="nav-title">Home (Force Exit) &rarr;</span><span class="pill p-ok">HOME</span></div>
@@ -3878,6 +3882,46 @@ def admin_onboarding_console(request: Request):
     </aside>
 
     <main class="workspace">
+      <section class="pane" id="pane-adm-product-import">
+        <div class="panel" style="border-color: #10b981;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0; font-size:18px; color:#6ee7b7;">Import Solution Catalog Product File</h2>
+              <div class="sub">Upload a structured <strong>.json</strong> product catalog file to register Solution Suites into <code>gf_solution_headers</code> &amp; <code>gf_solution_details</code>. Existing catalog codes are preserved by default.</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <a href="/solutions/studio" class="btn btn-secondary">Open Solution Studio &rarr;</a>
+              <a href="/ui" target="_blank" class="btn btn-primary">Preview Public Catalog (/ui) &#8599;</a>
+            </div>
+          </div>
+
+          <div style="background:#070c18; border:1px solid #334155; border-radius:10px; padding:16px; margin-bottom:14px;">
+            <div style="display:grid; grid-template-columns:1fr auto; gap:14px; align-items:end; flex-wrap:wrap;">
+              <div>
+                <label style="display:block; font-size:11.5px; font-weight:700; color:#94a3b8; margin-bottom:6px;">Select Product Catalog JSON File</label>
+                <input type="file" id="adm-product-file-input" accept=".json,application/json" onchange="previewAdminProductFile(event)"
+                       style="width:100%; padding:9px; background:#0f172a; border:1px solid #475569; border-radius:8px; color:#f8fafc; font-size:12.5px;" />
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:#cbd5e1; cursor:pointer;">
+                  <input type="checkbox" id="adm-product-overwrite-chk" />
+                  <span>Overwrite existing catalog codes (unchecked = skip existing)</span>
+                </label>
+                <button type="button" id="adm-product-import-btn" class="btn btn-success" onclick="submitAdminProductFileImport()">
+                  Import Products into Production Catalog
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="adm-product-import-status" style="display:none; padding:12px 14px; border-radius:9px; margin-bottom:14px; font-size:12.5px;"></div>
+          <div id="adm-product-preview-box" style="display:none; background:#070c18; border:1px solid #1e293b; border-radius:10px; padding:14px;">
+            <div style="font-size:11.5px; font-weight:800; color:#7dd3fc; text-transform:uppercase; margin-bottom:8px;">File Preview</div>
+            <pre id="adm-product-preview-pre" class="mono" style="margin:0; font-size:11.5px; color:#e2e8f0; max-height:340px; overflow:auto; white-space:pre-wrap;"></pre>
+          </div>
+        </div>
+      </section>
+
       <section class="pane active" id="pane-adm-menu-tree">
         <div class="panel" style="border-color: var(--purple);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
@@ -19987,6 +20031,7 @@ def _ensure_table_menu_items(db: Session) -> int:
         ("TMI_ADM_TENANT_QUEUE", "Approval Queues & CRUD Governance Routing", "Approve Preapproval Forms in DBA AdminQueue & Tenant Ops Supervisor Queue.", "/onboard/admin#pane-adm-tenant-action-queue", "pane-adm-tenant-action-queue", 25, "APPROVALS", 25),
         ("TMI_ADM_REFERENCE", "Reference & Policy Tables (15)", "Manage Deal Statuses, Security IDs, Governance Policies, ROI Rules & Connectors.", "/onboard/admin#pane-adm-reference", "pane-adm-reference", 25, "LOOKUP", 30),
         ("TMI_ADM_OPERATIONAL", "Operational Ledger Tables (9)", "Inspect Deals, Leads, Interviews, Governance Request Docs & Audit Ledger.", "/onboard/admin#pane-adm-operational", "pane-adm-operational", 25, "LIVE DATA", 40),
+        ("TMI_ADM_PRODUCT_IMPORT", "Import Product File (JSON)", "Upload Solution Catalog product files with safe INSERT-IF-NOT-EXISTS protection.", "/onboard/admin#pane-adm-product-import", "pane-adm-product-import", 25, "CATALOG", 45),
     ]
     for mid, title, desc, url, pane, tier, badge, sord in admin_items:
         now_seeded += _upsert_tmi_row(mid, adm_chain, title, desc, url, pane, tier, badge, sord)
@@ -20665,3 +20710,155 @@ def admin_only_debug_workbench_page(request: Request):
         content=_inject_universal_nav_and_back_bar(html, default_back_url="/onboard/admin", default_back_label="Back to Admin Control Plane", fix_full_height=False),
         headers={"Cache-Control": "no-store"},
     )
+
+
+class AdminProductFileImportRequest(BaseModel):
+    payload: Any
+    overwrite_existing: bool = False
+
+
+@router.post("/api/v1/admin/solutions/import-file")
+def admin_import_solution_product_file(req: AdminProductFileImportRequest):
+    """
+    Imports Solution Catalog products from a JSON product file into `gf_solution_headers`,
+    `gf_solution_details`, and `gf_solution_header_bindings`.
+    Strictly non-destructive by default (`overwrite_existing=False` -> INSERT IF NOT EXISTS).
+    """
+    from sqlalchemy import text
+    _, SessionLocal = get_engine_and_session()
+    db = SessionLocal()
+    try:
+        _ensure_parent_header_detail_solution_tables(db)
+        raw = req.payload
+        items = raw.get("products", []) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+        if not items:
+            raise HTTPException(status_code=400, detail="Product file must contain a non-empty 'products' array.")
+
+        now_iso = datetime.now(timezone.utc).isoformat()
+        inserted = 0
+        updated = 0
+        skipped = 0
+        details_log = []
+
+        for idx, item in enumerate(items, start=1):
+            if not isinstance(item, dict):
+                continue
+            sid = (item.get("solution_id") or item.get("catalog_code") or f"SOL_IMP_{uuid.uuid4().hex[:8].upper()}").strip().upper()
+            sname = (item.get("solution_name") or item.get("static_site_header") or sid).strip()
+            sheader = (item.get("static_site_header") or sname).strip()
+            scope = (item.get("solution_scope") or "MODULAR_SUITE").strip().upper()
+            bench = (item.get("benchmark_code") or "EV_AI_GOVERNANCE_VELOCITY").strip()
+            domain = (item.get("domain_owner") or "ENTERPRISE_DATA_MESH").strip()
+            subtitle = (item.get("subtitle_need") or "").strip()
+            status = (item.get("status") or "APPROVED").strip().upper()
+            expose = 1 if int(item.get("expose_on_static_site", 1)) else 0
+            is_glob = 1 if int(item.get("is_global", 1)) else 0
+
+            existing = db.execute(text("SELECT solution_id FROM gf_solution_headers WHERE solution_id = :id"), {"id": sid}).first()
+            if existing and not req.overwrite_existing:
+                skipped += 1
+                details_log.append({"solution_id": sid, "action": "SKIPPED_EXISTS"})
+                continue
+
+            if existing:
+                db.execute(text("""
+                    UPDATE gf_solution_headers
+                    SET solution_name = :sname,
+                        static_site_header = :sheader,
+                        expose_on_static_site = :expose,
+                        solution_scope = :scope,
+                        benchmark_code = :bench,
+                        domain_owner = :domain,
+                        subtitle_need = :subtitle,
+                        status = :status,
+                        is_global = :is_glob,
+                        updated_at_utc = :now_iso
+                    WHERE solution_id = :id
+                """), {
+                    "id": sid, "sname": sname, "sheader": sheader, "expose": expose,
+                    "scope": scope, "bench": bench, "domain": domain, "subtitle": subtitle,
+                    "status": status, "is_glob": is_glob, "now_iso": now_iso,
+                })
+                db.execute(text("DELETE FROM gf_solution_details WHERE solution_id = :id"), {"id": sid})
+                db.execute(text("DELETE FROM gf_solution_header_bindings WHERE solution_id = :id"), {"id": sid})
+                updated += 1
+                action_taken = "UPDATED"
+            else:
+                db.execute(text("""
+                    INSERT INTO gf_solution_headers (
+                        solution_id, solution_name, static_site_header, expose_on_static_site,
+                        solution_scope, benchmark_code, domain_owner, subtitle_need,
+                        status, is_global, updated_at_utc
+                    ) VALUES (
+                        :id, :sname, :sheader, :expose,
+                        :scope, :bench, :domain, :subtitle,
+                        :status, :is_glob, :now_iso
+                    )
+                """), {
+                    "id": sid, "sname": sname, "sheader": sheader, "expose": expose,
+                    "scope": scope, "bench": bench, "domain": domain, "subtitle": subtitle,
+                    "status": status, "is_glob": is_glob, "now_iso": now_iso,
+                })
+                inserted += 1
+                action_taken = "INSERTED"
+
+            # Insert Governed Logical Implementation Steps
+            for s_idx, step in enumerate(item.get("steps") or [], start=1):
+                seq = int(step.get("step_seq", s_idx * 10))
+                did = f"{sid}_STEP_{seq:03d}"
+                db.execute(text("""
+                    INSERT INTO gf_solution_details (
+                        detail_id, solution_id, step_seq, phase_bucket,
+                        step_title, logical_verb, pseudo_code, policy_id, security_id
+                    ) VALUES (
+                        :did, :sid, :seq, :phase,
+                        :stitle, :verb, :pcode, :pol, :sec
+                    )
+                """), {
+                    "did": did,
+                    "sid": sid,
+                    "seq": seq,
+                    "phase": (step.get("phase_bucket") or "02_GOVERN_TRANSFORM").strip(),
+                    "stitle": (step.get("step_title") or f"Step {s_idx}").strip(),
+                    "verb": (step.get("logical_verb") or "GOVERN_AND_EXECUTE").strip(),
+                    "pcode": (step.get("pseudo_code") or "").strip(),
+                    "pol": (step.get("policy_id") or "POL-SEC-001").strip(),
+                    "sec": (step.get("security_id") or "SEC-COM-10").strip(),
+                })
+
+            # Store Economic Value Pillars & Category metadata in gf_solution_header_bindings
+            pillars = item.get("economic_value_pillars") or []
+            for p_idx, pillar in enumerate(pillars, start=1):
+                bid = f"{sid}_EVP_{p_idx:02d}"
+                db.execute(text("""
+                    INSERT INTO gf_solution_header_bindings (
+                        binding_id, solution_id, binding_kind, item_key, item_value, meta_json, step_seq
+                    ) VALUES (
+                        :bid, :sid, 'VALUE_PILLAR', :ikey, :ival, :meta, NULL
+                    )
+                """), {
+                    "bid": bid,
+                    "sid": sid,
+                    "ikey": f"Economic_Value_Pillar_{p_idx}",
+                    "ival": str(pillar).strip(),
+                    "meta": json.dumps({"category": item.get("category", ""), "order": p_idx}),
+                })
+
+            details_log.append({"solution_id": sid, "action": action_taken})
+
+        db.commit()
+        return {
+            "ok": True,
+            "inserted": inserted,
+            "updated": updated,
+            "skipped": skipped,
+            "results": details_log,
+        }
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Product file import failed: {exc}")
+    finally:
+        db.close()

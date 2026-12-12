@@ -1,0 +1,163 @@
+{
+  "catalog_export_version": "1.0",
+  "source": "Microsoft Ignite 2026 \u2014 Azure Databricks Genie in M365 Copilot",
+  "products": [
+    {
+      "solution_id": "SOL-DBX-M365-GENIE-001",
+      "solution_name": "Governed M365 Copilot & Azure Databricks Genie Enterprise Suite",
+      "static_site_header": "Governed M365 Copilot & Azure Databricks Genie Enterprise Suite",
+      "solution_scope": "FULL_SUITE",
+      "category": "Enterprise AI & Data Governance",
+      "domain_owner": "ENTERPRISE_AI_GOVERNANCE",
+      "benchmark_code": "EV_AI_GOVERNANCE_VELOCITY",
+      "status": "APPROVED",
+      "expose_on_static_site": 1,
+      "is_global": 1,
+      "subtitle_need": "Unify M365 Copilot Cowork, Teams, Excel, and Copilot Studio over zero-copy Unity Catalog data products with Zero-PII enforcement in 14 days.",
+      "economic_value_pillars": [
+        "Eliminates shadow AI extracts and unmasked spreadsheets by enforcing Unity Catalog RBAC/ABAC and row/column masking directly inside M365 surfaces.",
+        "Cuts executive analytics-to-action cycle time by 65% via cross-workspace Genie One routing and governed Excel write-back.",
+        "Zero-copy, zero-PII architecture with $0 infrastructure markup and 100% client-tenant execution."
+      ],
+      "steps": [
+        {
+          "step_seq": 10,
+          "phase_bucket": "01_INGEST_VALIDATE",
+          "step_title": "Zero-Copy Unity Catalog & Genie Ontology Binding",
+          "logical_verb": "BIND_UNITY_ONTOLOGY",
+          "pseudo_code": "Register curated DataItem assets and semantic metric definitions into Genie Ontology with POL-SEC-001 masking rules active.",
+          "policy_id": "POL-SEC-001",
+          "security_id": "SEC-COM-10"
+        },
+        {
+          "step_seq": 20,
+          "phase_bucket": "02_GOVERN_TRANSFORM",
+          "step_title": "M365 Copilot Cowork & Genie One Cross-Workspace Routing",
+          "logical_verb": "ROUTE_GENIE_ONE",
+          "pseudo_code": "Configure workspace-level Genie One orchestration so executive prompts in Copilot Chat synthesize cross-domain lakehouse telemetry into governed Word/PowerPoint deliverables.",
+          "policy_id": "POL-NAM-001",
+          "security_id": "SEC-COM-10"
+        },
+        {
+          "step_seq": 30,
+          "phase_bucket": "02_GOVERN_TRANSFORM",
+          "step_title": "Teams Native Genie Agent & In-Thread Governance",
+          "logical_verb": "DEPLOY_TEAMS_GENIE",
+          "pseudo_code": "Deploy channel-scoped Genie Agents inside Microsoft Teams with automated audit logging to AuditLedger.",
+          "policy_id": "POL-AUD-001",
+          "security_id": "SEC-COM-10"
+        },
+        {
+          "step_seq": 40,
+          "phase_bucket": "03_PUBLISH_SERVE",
+          "step_title": "Excel Live Unity Catalog Pivot & Governed Write-Back",
+          "logical_verb": "ENABLE_EXCEL_WRITEBACK",
+          "pseudo_code": "Enable native Excel add-in connectivity for live governed pivot tables and policy-checked planning write-backs.",
+          "policy_id": "POL-SEC-001",
+          "security_id": "SEC-COM-10"
+        },
+        {
+          "step_seq": 50,
+          "phase_bucket": "03_PUBLISH_SERVE",
+          "step_title": "Copilot Studio Governed Workflow Actions",
+          "logical_verb": "EXPOSE_COPILOT_TOOLS",
+          "pseudo_code": "Expose Unity Catalog-verified Genie tools inside Copilot Studio for multi-step approvals and operational triggers.",
+          "policy_id": "POL-AUD-001",
+          "security_id": "SEC-COM-10"
+        }
+      ]
+    },
+    {
+      "solution_id": "SOL-DBX-M365-COWORK-002",
+      "solution_name": "Zero-PII Copilot Cowork & Teams Genie Agent Accelerator",
+      "static_site_header": "Zero-PII Copilot Cowork & Teams Genie Agent Accelerator",
+      "solution_scope": "MODULAR_SUITE",
+      "category": "Executive & Collaborative Intelligence",
+      "domain_owner": "EXECUTIVE_INTELLIGENCE",
+      "benchmark_code": "EV_EXEC_BRIEF_VELOCITY",
+      "status": "APPROVED",
+      "expose_on_static_site": 1,
+      "is_global": 1,
+      "subtitle_need": "Empower executives and cross-functional teams to query lakehouse intelligence inside M365 Chat and Teams without exposing raw PII.",
+      "economic_value_pillars": [
+        "Delivers board-ready narrative briefs and QBR decks in seconds from governed Unity Catalog views without manual BI export cycles.",
+        "Protects sensitive customer and financial fields with automatic column-level masking and deterministic Genie Ontology definitions."
+      ],
+      "steps": [
+        {
+          "step_seq": 10,
+          "phase_bucket": "01_INGEST_VALIDATE",
+          "step_title": "Genie Ontology Semantic Layer Alignment",
+          "logical_verb": "ALIGN_ONTOLOGY_KPIS",
+          "pseudo_code": "Map approved DataItem definitions and KPIs to Genie Ontology so natural-language queries resolve deterministically.",
+          "policy_id": "POL-NAM-001",
+          "security_id": "SEC-COM-10"
+        },
+        {
+          "step_seq": 20,
+          "phase_bucket": "02_GOVERN_TRANSFORM",
+          "step_title": "Copilot Cowork Office Artifact Automation",
+          "logical_verb": "AUTOMATE_OFFICE_BRIEFS",
+          "pseudo_code": "Enable governed generation of board memos, QBR decks, and executive summaries directly from Unity Catalog views.",
+          "policy_id": "POL-SEC-001",
+          "security_id": "SEC-COM-10"
+        },
+        {
+          "step_seq": 30,
+          "phase_bucket": "03_PUBLISH_SERVE",
+          "step_title": "Teams Thread-Aware Genie Agent Deployment",
+          "logical_verb": "PROVISION_TEAMS_AGENT",
+          "pseudo_code": "Provision Teams app permissions with tenant-boundary enforcement (100% client-side / BYOC execution).",
+          "policy_id": "POL-AUD-001",
+          "security_id": "SEC-COM-10"
+        }
+      ]
+    },
+    {
+      "solution_id": "SOL-DBX-M365-FPNA-003",
+      "solution_name": "Governed Excel Live-Link & Copilot Studio Workflow Pack",
+      "static_site_header": "Governed Excel Live-Link & Copilot Studio Workflow Pack",
+      "solution_scope": "MODULAR_SUITE",
+      "category": "Financial Planning & Operational Automation",
+      "domain_owner": "FPNA_OPERATIONS",
+      "benchmark_code": "EV_FPNA_CYCLE_REDUCTION",
+      "status": "APPROVED",
+      "expose_on_static_site": 1,
+      "is_global": 1,
+      "subtitle_need": "Replace static CSV exports and fragile macros with live Unity Catalog Excel pivots, audited write-back, and Copilot Studio workflow triggers.",
+      "economic_value_pillars": [
+        "Eliminates version-drift and unapproved local CSV extracts across FP&A and operations teams.",
+        "Enforces automated policy validation and full AuditLedger lineage on every Excel write-back and Copilot Studio workflow trigger."
+      ],
+      "steps": [
+        {
+          "step_seq": 10,
+          "phase_bucket": "01_INGEST_VALIDATE",
+          "step_title": "Unity Catalog Native Excel Add-In Enablement",
+          "logical_verb": "CONNECT_EXCEL_UC",
+          "pseudo_code": "Connect finance and operations workbooks to live governed tables with automatic column-level PII redaction.",
+          "policy_id": "POL-SEC-001",
+          "security_id": "SEC-COM-10"
+        },
+        {
+          "step_seq": 20,
+          "phase_bucket": "02_GOVERN_TRANSFORM",
+          "step_title": "Audited Planning Write-Back Gate",
+          "logical_verb": "GATE_EXCEL_WRITEBACK",
+          "pseudo_code": "Route Excel forecast and budget write-backs through GovernanceFirst validation rules and approval queues before committing to Delta tables.",
+          "policy_id": "POL-AUD-001",
+          "security_id": "SEC-COM-10"
+        },
+        {
+          "step_seq": 30,
+          "phase_bucket": "03_PUBLISH_SERVE",
+          "step_title": "Copilot Studio Low-Code Action Connectors",
+          "logical_verb": "WIRE_COPILOT_FLOWS",
+          "pseudo_code": "Wire governed Genie tools into Copilot Studio flows to trigger downstream alerts, approvals, or CRM updates.",
+          "policy_id": "POL-AUD-001",
+          "security_id": "SEC-COM-10"
+        }
+      ]
+    }
+  ]
+}
