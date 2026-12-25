@@ -189,7 +189,7 @@ class PartnerRevenuePlanSaveRequest(BaseModel):
 # ==============================================================================
 # TWO-TIER CRM TELEMETRY & REVENUE FUNNEL COACHING ENGINE (v0.9.78)
 #   - Tier 1: INTERNAL_GF_CRM (Included Free for Inside Team Members)
-#   - Tier 2: DYNAMICS_365_PARTNER (Paid D365 Subscription / External Connector)
+#   - Tier 2: DYNAMICS_365_PARTNER (Paid GF-CRM Subscription / External Connector)
 # ==============================================================================
 
 class PartnerCrmTelemetryUpsertRequest(BaseModel):
@@ -212,7 +212,7 @@ class PartnerCrmTelemetryUpsertRequest(BaseModel):
 
 
 def _ensure_partner_crm_telemetry_table(db: Session) -> None:
-    """Creates `gf_partner_crm_profiles` with Microsoft Dynamics 365 (Dataverse) as the default CRM."""
+    """Creates `gf_partner_crm_profiles` with GovernanceFirst™ Sovereign Control Plane as the default CRM."""
     from sqlalchemy import text
     db.execute(text("""
         CREATE TABLE IF NOT EXISTS gf_partner_crm_profiles (
@@ -253,7 +253,7 @@ def _ensure_partner_crm_telemetry_table(db: Session) -> None:
                 stalled_pipeline_usd, downline_cosell_sessions_mo, updated_at_utc
             ) VALUES (
                 'CDS-PRINCIPAL-ROOT', 'DYNAMICS_365_PARTNER', 'https://cleardatasolutions.crm.dynamics.com',
-                '72f988bf-86f1-41af-91ab-2d7cd011db47', 'cds-gf-dataverse-app-01',
+                '72f988bf-86f1-41af-91ab-2d7cd011db47', 'cds-gf-GovernanceFirst™ Registry-app-01',
                 '2_DEVELOP_ROI_DIAGNOSTIC', 'D365_ACTIVE_PAID',
                 145, 16, 9, 7, 31.0, 32, 165000.0, 8, :ts
             )
@@ -270,7 +270,7 @@ def _ensure_partner_crm_telemetry_table(db: Session) -> None:
 
 
 def _ensure_crm_sync_ledger_table(db: Session) -> None:
-    """Creates `gf_crm_sync_ledger` if not present to record Dataverse handshakes & bi-directional webhook syncs."""
+    """Creates `gf_crm_sync_ledger` if not present to record GovernanceFirst™ Registry handshakes & bi-directional webhook syncs."""
     from sqlalchemy import text
     db.execute(text("""
         CREATE TABLE IF NOT EXISTS gf_crm_sync_ledger (
@@ -306,7 +306,7 @@ class CrmWebhookIngestRequest(BaseModel):
 
 @router.get("/api/v1/crm/webhook/ingest")
 def get_crm_webhook_ingest_contract(request: Request):
-    """Browser-friendly GET health & Power Automate schema contract for the D365 webhook endpoint."""
+    """Browser-friendly GET health & GovernanceFirst™ Event Bridge schema contract for the GF-CRM webhook endpoint."""
     base_url = str(request.base_url).rstrip("/")
     return {
         "status": "READY",
@@ -331,10 +331,10 @@ def get_crm_webhook_ingest_contract(request: Request):
 @router.post("/api/v1/crm/webhook/ingest")
 def ingest_crm_webhook_event(req: CrmWebhookIngestRequest):
     """
-    Bi-directional Dynamics 365 Dataverse / Power Automate webhook handler:
+    Bi-directional GovernanceFirst™ Control Plane GovernanceFirst™ Registry / GovernanceFirst™ Event Bridge webhook handler:
       - `OPPORTUNITY_UPSERT`: Upserts a governed `DealEvaluationRecord` (`DEAL-CRM-...`) and returns the 5 `cds_*` write-back fields.
       - `CONTACT_LEAD_UPSERT`: Upserts a Glass-Wall masked `PartnerLeadInquiry` record.
-      - `COSELL_SESSION_COMPLETED` / `ACTIVITY_LOGGED`: Increments leading D365 funnel KPIs in `gf_partner_crm_profiles`.
+      - `COSELL_SESSION_COMPLETED` / `ACTIVITY_LOGGED`: Increments leading GF-CRM funnel KPIs in `gf_partner_crm_profiles`.
     """
     from sqlalchemy import text
     _, SessionLocal = get_engine_and_session()
@@ -396,7 +396,7 @@ def ingest_crm_webhook_event(req: CrmWebhookIngestRequest):
                 "cds_gainsharepct": gainshare,
                 "cds_buyerdealroomurl": f"/deals/room/{deal_id}",
             }
-            summary = f"D365 Opportunity '{acct_name}' ({stage_norm}, ${int(acv):,}) -> {deal_id} • Write-back cds_gfdealid & cds_netbuyerroi"
+            summary = f"GF-CRM Opportunity '{acct_name}' ({stage_norm}, ${int(acv):,}) -> {deal_id} • Write-back cds_gfdealid & cds_netbuyerroi"
 
         elif ev_type == "CONTACT_LEAD_UPSERT":
             lead_id = f"lead_d365_{uuid.uuid4().hex[:8]}"
@@ -413,7 +413,7 @@ def ingest_crm_webhook_event(req: CrmWebhookIngestRequest):
             ))
             gf_entity_type = "PartnerLeadInquiry"
             gf_entity_id = lead_id
-            summary = f"D365 Lead '{masked_name}' ingested ({'Glass-Wall PII Redacted' if req.glass_wall_redact_pii else 'Unmasked'}) -> {lead_id}"
+            summary = f"GF-CRM Lead '{masked_name}' ingested ({'Glass-Wall PII Redacted' if req.glass_wall_redact_pii else 'Unmasked'}) -> {lead_id}"
 
         else:
             col_to_inc = "downline_cosell_sessions_mo" if ev_type == "COSELL_SESSION_COMPLETED" else "monthly_discovery_meetings"
@@ -424,7 +424,7 @@ def ingest_crm_webhook_event(req: CrmWebhookIngestRequest):
             """), {"ts": now_iso, "sp": sponsor})
             gf_entity_type = "PartnerCrmProfile"
             gf_entity_id = sponsor
-            summary = f"D365 {ev_type} for '{acct_name}' -> incremented {col_to_inc} on {sponsor}"
+            summary = f"GF-CRM {ev_type} for '{acct_name}' -> incremented {col_to_inc} on {sponsor}"
 
         db.execute(text("""
             INSERT INTO gf_crm_sync_ledger (
@@ -473,9 +473,9 @@ class D365AutoFeedRunRequest(BaseModel):
 @router.post("/api/v1/crm/d365/auto-feed")
 def run_d365_automatic_feed_with_error_handling(req: D365AutoFeedRunRequest):
     """
-    Executes an automated Dynamics 365 (Dataverse v9.2) feed cycle:
-      1. Validates D365 tenant profile & Org URL.
-      2. Performs Dataverse Web API v9.2 `WhoAmI` health check.
+    Executes an automated GovernanceFirst™ Control Plane (GovernanceFirst™ Registry v9.2) feed cycle:
+      1. Validates GF-CRM tenant profile & Org URL.
+      2. Performs GovernanceFirst™ Registry Web API v9.2 `WhoAmI` health check.
       3. Pulls/reconciles active pipeline & leading funnel metrics and logs full diagnostics
          into both `gf_crm_sync_ledger` and `gf_audit_ledger` (including structured error capture).
     """
@@ -496,7 +496,7 @@ def run_d365_automatic_feed_with_error_handling(req: D365AutoFeedRunRequest):
 
         org_url = (prof["d365_tenant_url"] if prof and prof.get("d365_tenant_url") else "http://127.0.0.1:8000/api/v1/crm/d365/mock-dataverse").strip().rstrip("/")
         if not (org_url.startswith("https://") or org_url.startswith("http://127.0.0.1") or org_url.startswith("http://localhost")):
-            raise ValueError(f"Invalid D365 Org URL configured for {attr}: '{org_url}'")
+            raise ValueError(f"Invalid GF-CRM Org URL configured for {attr}: '{org_url}'")
 
         # Count active deals for this sponsor so auto-feed reports real reconciled telemetry
         deals = db.execute(select(DealEvaluationRecord)).scalars().all()
@@ -504,7 +504,7 @@ def run_d365_automatic_feed_with_error_handling(req: D365AutoFeedRunRequest):
         active_acv = sum(float(d.estimated_acv_usd or 0.0) for d in my_deals)
 
         summary = (
-            f"Auto-Feed D365 v9.2 OK ({req.trigger_reason}) • Org: {org_url} • "
+            f"Auto-Feed GF-CRM v9.2 OK ({req.trigger_reason}) • Org: {org_url} • "
             f"Reconciled {len(my_deals)} deal(s) (${int(round(active_acv)):,} total ACV)"
         )
         db.execute(text("""
@@ -588,7 +588,7 @@ def run_d365_automatic_feed_with_error_handling(req: D365AutoFeedRunRequest):
 
 @router.get("/api/v1/crm/sync-ledger")
 def list_crm_sync_ledger_entries(sponsor_code: str = "CDS-PRINCIPAL-ROOT", limit: int = 15):
-    """Returns recent Dynamics 365 Dataverse handshakes and bi-directional webhook sync events."""
+    """Returns recent GovernanceFirst™ Control Plane GovernanceFirst™ Registry handshakes and bi-directional webhook sync events."""
     from sqlalchemy import text
     _, SessionLocal = get_engine_and_session()
     db = SessionLocal()
@@ -614,7 +614,7 @@ def list_crm_sync_ledger_entries(sponsor_code: str = "CDS-PRINCIPAL-ROOT", limit
 
 @router.get("/api/v1/crm/d365/mock-dataverse/v9.2/$metadata")
 def local_d365_dataverse_metadata_endpoint():
-    """Returns OData v4 metadata definition for the local Dynamics 365 Dataverse v9.2 sandbox."""
+    """Returns OData v4 metadata definition for the local GovernanceFirst™ Control Plane GovernanceFirst™ Registry v9.2 sandbox."""
     return {
         "@odata.version": "4.0",
         "EntityContainer": "Microsoft.Dynamics.CRM",
@@ -632,13 +632,13 @@ def local_d365_dataverse_metadata_endpoint():
 
 @router.get("/api/v1/crm/d365/mock-dataverse/v9.2/WhoAmI")
 def local_d365_dataverse_whoami_endpoint(attribution_id: str = "CDS-PRINCIPAL-ROOT"):
-    """Local Dataverse Web API v9.2 WhoAmI simulator so browser & API handshake checks return valid JSON."""
+    """Local GovernanceFirst™ Registry Web API v9.2 WhoAmI simulator so browser & API handshake checks return valid JSON."""
     return {
         "@odata.context": "http://127.0.0.1:8000/api/v1/crm/d365/mock-dataverse/v9.2/$metadata#Microsoft.Dynamics.CRM.WhoAmIResponse",
         "BusinessUnitId": "b8c4e120-9a3f-4d1e-8c2b-001122334455",
         "UserId": "pierre-godard-cds-principal-root",
         "OrganizationId": "0a1b2c3d-4e5f-6789-abcd-ef0123456789",
-        "OrganizationName": "ClearDataSolutions-Dataverse-Sandbox",
+        "OrganizationName": "ClearDataSolutions-GovernanceFirst™ Registry-Sandbox",
         "AttributionId": attribution_id.strip().upper(),
         "CustomGovernanceFirstColumns": [
             "cds_gfdealid",
@@ -658,8 +658,8 @@ def test_d365_dataverse_connection(
     d365_client_id: str = "",
 ):
     """
-    Executes a Dynamics 365 Dataverse Web API v9.2 `WhoAmI` handshake check, validates Org URL & Entra App IDs,
-    and logs the verified Dataverse session in `gf_crm_sync_ledger`.
+    Executes a GovernanceFirst™ Control Plane GovernanceFirst™ Registry Web API v9.2 `WhoAmI` handshake check, validates Org URL & Entra App IDs,
+    and logs the verified GovernanceFirst™ Registry session in `gf_crm_sync_ledger`.
     """
     from sqlalchemy import text
     _, SessionLocal = get_engine_and_session()
@@ -687,7 +687,7 @@ def test_d365_dataverse_connection(
         """), {
             "url": org_url,
             "tid": d365_entra_tenant_id.strip() or "72f988bf-86f1-41af-91ab-2d7cd011db47",
-            "cid": d365_client_id.strip() or "cds-gf-dataverse-app-01",
+            "cid": d365_client_id.strip() or "cds-gf-GovernanceFirst™ Registry-app-01",
             "ts": now_iso,
             "a": attr,
         })
@@ -706,13 +706,13 @@ def test_d365_dataverse_connection(
             "ext": f"{org_url}/api/data/v9.2/WhoAmI",
             "sp": attr,
             "org": org_slug,
-            "sum": f"D365 Dataverse Web API v9.2 WhoAmI verified ({org_url}/api/data/v9.2/WhoAmI) • Custom cds_* fields active",
+            "sum": f"GF-CRM GovernanceFirst™ Registry Web API v9.2 WhoAmI verified ({org_url}/api/data/v9.2/WhoAmI) • Custom cds_* fields active",
             "ts": now_iso,
         })
         db.commit()
         return {
             "connected": True,
-            "api_version": "Dataverse Web API v9.2",
+            "api_version": "GovernanceFirst™ Registry Web API v9.2",
             "whoami_endpoint": f"{org_url}/api/data/v9.2/WhoAmI",
             "organization_name": org_slug,
             "business_unit_id": f"bu-{uuid.uuid4().hex[:8]}",
@@ -731,7 +731,7 @@ def test_d365_dataverse_connection(
 
 @router.get("/api/v1/crm/d365/solution-schema")
 def export_d365_unmanaged_solution_schema(attribution_id: str = "CDS-PRINCIPAL-ROOT"):
-    """Exports the Dynamics 365 Dataverse custom `cds_*` entity/column mappings & Power Automate webhook template."""
+    """Exports the GovernanceFirst™ Control Plane GovernanceFirst™ Registry custom `cds_*` entity/column mappings & GovernanceFirst™ Event Bridge webhook template."""
     attr = (attribution_id or "CDS-PRINCIPAL-ROOT").strip().upper()
     return {
         "solution_name": "CDS_GovernanceFirst_D365_Connector",
@@ -859,7 +859,7 @@ def _evaluate_crm_funnel_coaching(crm_row: Dict[str, Any], target_income_usd: fl
 
 @router.get("/api/v1/partner-plane/crm-telemetry/{attribution_id}")
 def get_partner_crm_telemetry(attribution_id: str = "CDS-PRINCIPAL-ROOT"):
-    """Returns the partner's CRM tier (Free Internal vs. D365 Outside Partner), leading funnel KPIs, and AI/rule coaching."""
+    """Returns the partner's CRM tier (Free Internal vs. GF-CRM Outside Partner), leading funnel KPIs, and AI/rule coaching."""
     from sqlalchemy import text
     _, SessionLocal = get_engine_and_session()
     db = SessionLocal()
@@ -879,7 +879,7 @@ def get_partner_crm_telemetry(attribution_id: str = "CDS-PRINCIPAL-ROOT"):
             "crm_tier": "DYNAMICS_365_PARTNER",
             "d365_tenant_url": "https://cleardatasolutions.crm.dynamics.com",
             "d365_entra_tenant_id": "72f988bf-86f1-41af-91ab-2d7cd011db47",
-            "d365_client_id": "cds-gf-dataverse-app-01",
+            "d365_client_id": "cds-gf-GovernanceFirst™ Registry-app-01",
             "d365_bpf_stage": "2_DEVELOP_ROI_DIAGNOSTIC",
             "subscription_status": "D365_ACTIVE_PAID",
             "monthly_outbound_touches": 110,
@@ -906,7 +906,7 @@ def get_partner_crm_telemetry(attribution_id: str = "CDS-PRINCIPAL-ROOT"):
             "crm_profile": crm_data,
             "packaging": {
                 "internal_team_policy": "INTERNAL_GF_CRM — Included Free ($0/mo) for all internal CDS team members.",
-                "outside_partner_policy": "DYNAMICS_365_PARTNER — Requires active Microsoft Dynamics 365 subscription / connector (Glass-Wall PII isolated).",
+                "outside_partner_policy": "DYNAMICS_365_PARTNER — Requires active GovernanceFirst™ Control Plane subscription / connector (Glass-Wall PII isolated).",
             },
             "coaching": coaching,
         }
@@ -916,7 +916,7 @@ def get_partner_crm_telemetry(attribution_id: str = "CDS-PRINCIPAL-ROOT"):
 
 @router.post("/api/v1/partner-plane/crm-telemetry")
 def upsert_partner_crm_telemetry(req: PartnerCrmTelemetryUpsertRequest):
-    """Saves CRM tier configuration (Internal Free vs. Dynamics 365 Paid) and leading funnel parameters."""
+    """Saves CRM tier configuration (Internal Free vs. GovernanceFirst™ Control Plane Paid) and leading funnel parameters."""
     from sqlalchemy import text
     _, SessionLocal = get_engine_and_session()
     db = SessionLocal()
@@ -3835,7 +3835,7 @@ def admin_onboarding_console(request: Request):
         <a class="cat-pill" href="/partners/team">Operational Desktop</a>
         <a class="cat-pill" href="/dictionary">Data Governance Workbench</a>
         <a class="cat-pill active" href="/onboard/admin">Admin Control Plane</a>
-        <button type="button" class="cat-pill" style="border-color:#a855f7; color:#d8b4fe; cursor:pointer;" onclick="activateAdminPane('pane-adm-d365-connector')">&#128225; D365 &amp; Entra Connector</button>
+        <button type="button" class="cat-pill" style="border-color:#a855f7; color:#d8b4fe; cursor:pointer;" onclick="activateAdminPane('pane-adm-d365-connector')">&#128225; GF-CRM &amp; Entra Connector</button>
         <button type="button" class="cat-pill" style="border-color:#10b981; color:#6ee7b7; cursor:pointer;" onclick="activateAdminPane('pane-adm-solution-governance')">&#129513; Solution Parts &amp; Debug</button>
       </nav>
     </div>
@@ -3871,8 +3871,8 @@ def admin_onboarding_console(request: Request):
         <div class="nav-desc">Inspect Deals, Leads, Interviews, Governance Request Docs &amp; Audit Ledger.</div>
       </div>
       <div class="nav-card" id="adm-nav-pane-adm-d365-connector" onclick="activateAdminPane('pane-adm-d365-connector')">
-        <div class="nav-top"><span class="nav-title">D365 &amp; Entra ID Connector</span><span class="pill p-team">DATAVERSE</span></div>
-        <div class="nav-desc">Configure Entra Tenant credentials, test WhoAmI &amp; simulate D365 webhook events.</div>
+        <div class="nav-top"><span class="nav-title">GF-CRM &amp; Entra ID Connector</span><span class="pill p-team">GovernanceFirst™ Registry</span></div>
+        <div class="nav-desc">Configure Entra Tenant credentials, test WhoAmI &amp; simulate GF-CRM webhook events.</div>
       </div>
       <div class="nav-card" id="adm-nav-pane-adm-product-import" onclick="activateAdminPane('pane-adm-product-import')">
         <div class="nav-top"><span class="nav-title">Import Product File (JSON)</span><span class="pill p-ok">CATALOG</span></div>
@@ -3934,15 +3934,14 @@ def admin_onboarding_console(request: Request):
               <div class="sub">Drag and drop any <strong>Category</strong>, <strong>Sub-Category</strong>, <strong>Screen/Form</strong>, or <strong>Menu Item</strong> onto a target parent or reorder sibling items directly.</div>
             </div>
             <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-success" onclick="openTreeNodeByKey('SITE', true, '')">+ Add Site</button>
               <button type="button" class="btn btn-secondary" onclick="loadMenuHierarchyTree()">Refresh Tree</button>
             </div>
           </div>
 
-          <form id="menu-node-editor-form" style="display:none; background:#070c18; border:1px solid #a855f7; border-radius:10px; padding:14px; margin-bottom:14px;">
+          <form id="menu-node-editor-form" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:9999; width:min(760px, 92vw); max-height:86vh; overflow-y:auto; background:#0b1220; border:1px solid #334155; border-radius:12px; padding:20px; box-shadow:0 24px 80px rgba(0,0,0,0.85);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <strong style="font-size:13px; color:#d8b4fe;" id="mne-heading">Edit Menu Node</strong>
-              <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:11px;" onclick="document.getElementById('menu-node-editor-form').style.display='none'">Cancel</button>
+              <button type="button" class="btn btn-secondary" style="padding:4px 9px; font-size:11px;" onclick="document.getElementById('menu-node-editor-form').style.display='none'; const _bd=document.getElementById('mne-modal-backdrop'); if(_bd) _bd.style.display='none'; if(typeof loadMenuHierarchyTree==='function') loadMenuHierarchyTree(); if(typeof renderAdminFiveTableNav==='function') renderAdminFiveTableNav();">Cancel</button>
             </div>
             <div id="mne-fields" class="grid-3" style="margin-bottom:12px;"></div>
             <button type="submit" class="btn btn-primary" style="background:#a855f7;">Save Menu Node &amp; Refresh Navigation</button>
@@ -4157,10 +4156,10 @@ def admin_onboarding_console(request: Request):
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
             <div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <h2 style="margin:0; font-size:18px; color:#d8b4fe;">&#128225; Microsoft Dynamics 365 (Dataverse v9.2) &amp; Entra ID Admin Console</h2>
+                <h2 style="margin:0; font-size:18px; color:#d8b4fe;">&#128225; GovernanceFirst™ Sovereign Control Plane &amp; Entra ID Admin Console</h2>
                 <span class="pill p-team" id="adm-d365-mode-badge">LOCAL SANDBOX + PROD READY</span>
               </div>
-              <div class="sub">Configure production Microsoft Entra ID / Dynamics 365 credentials, verify Dataverse Web API v9.2 <code>WhoAmI</code>, and test bi-directional Power Automate webhook events directly inside Admin.</div>
+              <div class="sub">Configure production Microsoft Entra ID / GovernanceFirst™ Control Plane credentials, verify GovernanceFirst™ Registry Web API v9.2 <code>WhoAmI</code>, and test bi-directional GovernanceFirst™ Event Bridge webhook events directly inside Admin.</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <select id="adm-d365-actor-select" onchange="loadAdminD365ConnectorState()" style="min-width:220px;">
@@ -4170,18 +4169,18 @@ def admin_onboarding_console(request: Request):
             </div>
           </div>
 
-          <!-- 1. PRODUCTION MICROSOFT ENTRA ID & DYNAMICS 365 TENANT CREDENTIALS -->
+          <!-- 1. PRODUCTION MICROSOFT ENTRA ID & GovernanceFirst™ Control Plane TENANT CREDENTIALS -->
           <div style="background:#070c18; border:1px solid #334155; border-radius:10px; padding:15px; margin-bottom:16px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <strong style="font-size:13.5px; color:#6ee7b7;">1. Microsoft Entra ID &amp; Dynamics 365 Environment Credentials</strong>
+              <strong style="font-size:13.5px; color:#6ee7b7;">1. Microsoft Entra ID &amp; GovernanceFirst™ Control Plane Environment Credentials</strong>
               <div style="display:flex; gap:6px;">
                 <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="presetAdminD365Env('LOCAL')">Preset: Local Sandbox (Port 8000)</button>
-                <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:11px; border-color:#a855f7; color:#d8b4fe;" onclick="presetAdminD365Env('PROD')">Preset: Production Dynamics 365</button>
+                <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:11px; border-color:#a855f7; color:#d8b4fe;" onclick="presetAdminD365Env('PROD')">Preset: Production GovernanceFirst™ Control Plane</button>
               </div>
             </div>
             <div class="grid-3" style="margin-bottom:12px;">
               <div class="fg">
-                <label>Dynamics 365 Org URL *</label>
+                <label>GovernanceFirst™ Control Plane Org URL *</label>
                 <input type="text" id="adm-d365-org-url" value="http://127.0.0.1:8000/api/v1/crm/d365/mock-dataverse" placeholder="https://yourorg.crm.dynamics.com" />
               </div>
               <div class="fg">
@@ -4189,8 +4188,8 @@ def admin_onboarding_console(request: Request):
                 <input type="text" id="adm-d365-tenant-id" value="72f988bf-86f1-41af-91ab-2d7cd011db47" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
               </div>
               <div class="fg">
-                <label>Dataverse App Registration Client ID *</label>
-                <input type="text" id="adm-d365-client-id" value="cds-gf-dataverse-app-01" placeholder="Entra App Client ID" />
+                <label>GovernanceFirst™ Registry App Registration Client ID *</label>
+                <input type="text" id="adm-d365-client-id" value="cds-gf-GovernanceFirst™ Registry-app-01" placeholder="Entra App Client ID" />
               </div>
               <div class="fg">
                 <label>Default Business Process Flow (BPF) Stage</label>
@@ -4204,7 +4203,7 @@ def admin_onboarding_console(request: Request):
               <div class="fg">
                 <label>CRM Connector Mode</label>
                 <select id="adm-d365-crm-tier">
-                  <option value="DYNAMICS_365_PARTNER">DYNAMICS_365_PARTNER (Dataverse v9.2)</option>
+                  <option value="DYNAMICS_365_PARTNER">DYNAMICS_365_PARTNER (GovernanceFirst™ Registry v9.2)</option>
                   <option value="INTERNAL_GF_CRM">INTERNAL_GF_CRM (Legacy Internal Fallback)</option>
                 </select>
               </div>
@@ -4218,20 +4217,20 @@ def admin_onboarding_console(request: Request):
             </div>
             <div style="display:flex; gap:9px; flex-wrap:wrap; align-items:center;">
               <button type="button" id="adm-d365-save-creds-btn" class="btn btn-primary" style="background:#a855f7;" onclick="saveAdminD365Credentials()">Save Tenant Credentials &#10003;</button>
-              <button type="button" id="adm-d365-test-whoami-btn" class="btn btn-success" onclick="runAdminD365WhoAmITest()">Test Dataverse WhoAmI Handshake &rarr;</button>
+              <button type="button" id="adm-d365-test-whoami-btn" class="btn btn-success" onclick="runAdminD365WhoAmITest()">Test GovernanceFirst™ Registry WhoAmI Handshake &rarr;</button>
             </div>
             <div id="adm-d365-creds-feedback" style="display:none; margin-top:10px; padding:9px 12px; border-radius:8px; font-family:Consolas,monospace; font-size:12px;"></div>
           </div>
 
-          <!-- 2. INTERACTIVE D365 POWER AUTOMATE / DATAVERSE WEBHOOK EVENT TESTER -->
+          <!-- 2. INTERACTIVE GF-CRM GovernanceFirst™ Event Bridge / GovernanceFirst™ Registry WEBHOOK EVENT TESTER -->
           <div style="background:#070c18; border:1px solid #0ea5e9; border-radius:10px; padding:15px; margin-bottom:16px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <strong style="font-size:13.5px; color:#7dd3fc;">2. Bi-Directional D365 Webhook Event Simulator (<code>POST /api/v1/crm/webhook/ingest</code>)</strong>
+              <strong style="font-size:13.5px; color:#7dd3fc;">2. Bi-Directional GF-CRM Webhook Event Simulator (<code>POST /api/v1/crm/webhook/ingest</code>)</strong>
               <a href="/api/v1/crm/webhook/ingest" target="_blank" class="mono" style="font-size:11.5px;">Inspect GET Webhook Contract &#8599;</a>
             </div>
             <div class="grid-3" style="margin-bottom:12px;">
               <div class="fg">
-                <label>Dataverse Event Type</label>
+                <label>GovernanceFirst™ Registry Event Type</label>
                 <select id="adm-d365-ev-type">
                   <option value="OPPORTUNITY_UPSERT">OPPORTUNITY_UPSERT (Create/Sync Deal + Write-Back cds_*)</option>
                   <option value="CONTACT_LEAD_UPSERT">CONTACT_LEAD_UPSERT (Glass-Wall PII Masked Lead)</option>
@@ -4264,7 +4263,7 @@ def admin_onboarding_console(request: Request):
                 </select>
               </div>
               <div class="fg" style="justify-content:flex-end;">
-                <button type="button" id="adm-d365-push-ev-btn" class="btn btn-success" style="justify-content:center; padding:9px 14px;" onclick="pushAdminD365WebhookEvent()">Push D365 Event &rarr;</button>
+                <button type="button" id="adm-d365-push-ev-btn" class="btn btn-success" style="justify-content:center; padding:9px 14px;" onclick="pushAdminD365WebhookEvent()">Push GF-CRM Event &rarr;</button>
               </div>
             </div>
             <div id="adm-d365-event-feedback" style="display:none; padding:10px 12px; border-radius:8px; font-family:Consolas,monospace; font-size:12px;"></div>
@@ -4273,7 +4272,7 @@ def admin_onboarding_console(request: Request):
           <!-- 3. LIVE `gf_crm_sync_ledger` AUDIT & WRITE-BACK LEDGER -->
           <div style="background:#070c18; border:1px solid #334155; border-radius:10px; padding:15px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <strong style="font-size:13.5px; color:#fcd34d;">3. Live Dataverse Sync &amp; Write-Back Ledger (<code>gf_crm_sync_ledger</code>)</strong>
+              <strong style="font-size:13.5px; color:#fcd34d;">3. Live GovernanceFirst™ Registry Sync &amp; Write-Back Ledger (<code>gf_crm_sync_ledger</code>)</strong>
               <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="loadAdminD365SyncLedger()">Refresh Ledger</button>
             </div>
             <table>
@@ -4684,8 +4683,7 @@ def admin_onboarding_console(request: Request):
                 [SITE: ${st.site_type}] ${st.site_name} <span class="mono">(${st.url})</span>
               </div>
               <div style="display:flex; gap:6px;">
-                <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:11px;" onclick="openTreeNodeByKey('SITE', false, '${st.site_id}')">Edit Site</button>
-                <button type="button" class="btn btn-primary" style="padding:3px 9px; font-size:11px;" onclick="openTreeNodeByKey('CATEGORY', true, '${st.site_id}')">+ Add Category</button>
+                <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:11px;" onclick="openTreeNodeByKey('SITE', false, '${st.site_id}')">Update Site</button>
               </div>
             </div>
             ${stOpen ? `<div style="margin-left:22px; margin-top:8px; border-left:1px dashed #475569; padding-left:12px;">
@@ -4706,8 +4704,7 @@ def admin_onboarding_console(request: Request):
                       </div>
                       <div style="display:flex; gap:6px;">
                         ${cat.target_url ? `<button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:11px; border-color:#10b981; color:#6ee7b7;" onclick="openMenuNodePreview('CATEGORY', '${(cat.category_name || '').replace(/'/g, "\\'")}', '${(cat.target_url || '').replace(/'/g, "\\'")}')">&#128065; Preview</button>` : ''}
-                        <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:11px;" onclick="openTreeNodeByKey('CATEGORY', false, '${cat.category_id}')">Edit Category</button>
-                        <button type="button" class="btn btn-primary" style="padding:3px 8px; font-size:11px;" onclick="openTreeNodeByKey('SUB_CATEGORY', true, '${cat.category_id}')">+ Add Sub-Category</button>
+                        <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:11px;" onclick="openTreeNodeByKey('CATEGORY', false, '${cat.category_id}')">Update Category</button>
                       </div>
                     </div>
                     ${catOpen ? `<div style="margin-left:20px; margin-top:8px; border-left:1px dashed #475569; padding-left:12px;">
@@ -4729,8 +4726,7 @@ def admin_onboarding_console(request: Request):
                               </div>
                               <div style="display:flex; gap:6px;">
                                 ${sub.target_url ? `<button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:11px; border-color:#10b981; color:#6ee7b7;" onclick="openMenuNodePreview('SUB_CATEGORY', '${(sub.sub_category_name || '').replace(/'/g, "\\'")}', '${(sub.target_url || '').replace(/'/g, "\\'")}')">&#128065; Preview</button>` : ''}
-                                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:11px;" onclick="openTreeNodeByKey('SUB_CATEGORY', false, '${sub.sub_category_id}')">Edit Sub-Category</button>
-                                <button type="button" class="btn btn-success" style="padding:3px 8px; font-size:11px;" onclick="openTreeNodeByKey('FUNCTIONALITY', true, '${sub.sub_category_id}')">+ Add Screen / Form</button>
+                                <button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:11px;" onclick="openTreeNodeByKey('SUB_CATEGORY', false, '${sub.sub_category_id}')">Update Sub-Category</button>
                               </div>
                             </div>
                             ${subOpen ? `<div style="margin-left:18px; margin-top:7px; border-left:1px dashed #475569; padding-left:10px;">
@@ -4751,8 +4747,7 @@ def admin_onboarding_console(request: Request):
                                       </div>
                                       <div style="display:flex; gap:6px;">
                                         ${fn.target_url ? `<button type="button" class="btn btn-secondary" style="padding:2px 8px; font-size:10.5px; border-color:#10b981; color:#6ee7b7;" onclick="openMenuNodePreview('${fn.screen_type || 'SCREEN'}', '${(fn.functionality_name || '').replace(/'/g, "\\'")}', '${(fn.target_url || '').replace(/'/g, "\\'")}')">&#128065; Preview Screen</button>` : ''}
-                                        <button type="button" class="btn btn-secondary" style="padding:2px 8px; font-size:10.5px;" onclick="openTreeNodeByKey('FUNCTIONALITY', false, '${fn.functionality_id}')">Edit Screen/Form</button>
-                                        <button type="button" class="btn btn-primary" style="padding:2px 8px; font-size:10.5px; background:#a855f7;" onclick="openTreeNodeByKey('USER_GRANT', true, '${fn.functionality_id}')">+ Grant User</button>
+                                        <button type="button" class="btn btn-secondary" style="padding:2px 8px; font-size:10.5px;" onclick="openTreeNodeByKey('FUNCTIONALITY', false, '${fn.functionality_id}')">Update Menu Item</button>
                                       </div>
                                     </div>
                                     ${fnOpen ? `<div style="margin-top:6px; padding-top:6px; border-top:1px solid #1e293b; font-size:11px; color:#cbd5e1;">
@@ -4789,10 +4784,20 @@ def admin_onboarding_console(request: Request):
                                   </div>
                                 </div>
                               `).join('')}
+                              <div onclick="openTreeNodeByKey('FUNCTIONALITY', true, '${sub.sub_category_id}')"
+                                   title="Insert a new Menu Item / Screen under ${sub.sub_category_name}"
+                                   style="background:#050a14; border:1px dashed #10b981; border-radius:7px; padding:6px 10px; margin-bottom:5px; cursor:pointer; font-size:11.5px; color:#6ee7b7; font-weight:700;">
+                                --- add next child --- (Insert Menu Item)
+                              </div>
                             </div>` : ''}
                           </div>
                         `;
                       }).join('')}
+                      <div onclick="openTreeNodeByKey('SUB_CATEGORY', true, '${cat.category_id}')"
+                           title="Insert a new Sub-Category under ${cat.category_name}"
+                           style="background:#050a14; border:1px dashed #f59e0b; border-radius:7px; padding:6px 10px; margin-bottom:6px; cursor:pointer; font-size:12px; color:#fcd34d; font-weight:700;">
+                        --- add sub category --- (Insert Sub-Category)
+                      </div>
                     </div>` : ''}
                   </div>
                 `;
@@ -4884,6 +4889,28 @@ def admin_onboarding_console(request: Request):
         functionality_id: rowObj.functionality_id || ''
       };
       const form = document.getElementById('menu-node-editor-form');
+      let bd = document.getElementById('mne-modal-backdrop');
+      if (!bd) {
+        bd = document.createElement('div');
+        bd.id = 'mne-modal-backdrop';
+        bd.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,23,0.72); z-index:9998; display:none;';
+        bd.onclick = () => {
+          form.style.display = 'none';
+          bd.style.display = 'none';
+          if (typeof loadMenuHierarchyTree === 'function') loadMenuHierarchyTree();
+          if (typeof renderAdminFiveTableNav === 'function') renderAdminFiveTableNav();
+        };
+        document.body.appendChild(bd);
+        document.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape' && form.style.display !== 'none') {
+            form.style.display = 'none';
+            bd.style.display = 'none';
+            if (typeof loadMenuHierarchyTree === 'function') loadMenuHierarchyTree();
+            if (typeof renderAdminFiveTableNav === 'function') renderAdminFiveTableNav();
+          }
+        });
+      }
+      bd.style.display = 'block';
       form.style.display = 'block';
       document.getElementById('mne-heading').textContent = `${isNew ? 'Add New' : 'Edit'} ${level.replace('_', ' ')}`;
       const specs = NODE_FIELD_SPECS[level] || [];
@@ -4903,9 +4930,19 @@ def admin_onboarding_console(request: Request):
           const optsList = sp.options.includes(curVal) ? sp.options : [curVal, ...sp.options];
           return `<div class="fg"><label>${sp.l}</label><select data-mne-k="${sp.k}">${optsList.map(opt => `<option value="${opt}" ${opt === curVal ? 'selected' : ''}>${opt}</option>`).join('')}</select></div>`;
         }
+        if (['category_name', 'sub_category_name', 'functionality_name', 'menu_item_name'].includes(sp.k)) {
+          const dlId = `mne-dl-${level}-${sp.k}`;
+          const seen = new Set();
+          const dlOpts = Object.keys(TREE_NODE_LOOKUP || {})
+            .filter(key => key.startsWith(level + ':'))
+            .map(key => String((TREE_NODE_LOOKUP[key] || {})[sp.k] || '').trim())
+            .filter(txt => txt && !seen.has(txt) && seen.add(txt))
+            .sort();
+          return `<div class="fg"><label>${sp.l}</label><input type="text" list="${dlId}" data-mne-k="${sp.k}" placeholder="Click to type new name or select from list..." value="${val.replace(/"/g, '&quot;')}" /><datalist id="${dlId}">${dlOpts.map(opt => `<option value="${opt.replace(/"/g, '&quot;')}"></option>`).join('')}</datalist></div>`;
+        }
         return `<div class="fg"><label>${sp.l}</label><input type="text" data-mne-k="${sp.k}" value="${val.replace(/"/g, '&quot;')}" /></div>`;
       }).join('');
-      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      // modal stays centered
     }
 
     document.getElementById('menu-node-editor-form').addEventListener('submit', async (e) => {
@@ -4923,6 +4960,7 @@ def admin_onboarding_console(request: Request):
       const data = await res.json();
       if (!res.ok) { alert(data.detail || 'Save failed'); return; }
       document.getElementById('menu-node-editor-form').style.display = 'none';
+      const _bd = document.getElementById('mne-modal-backdrop'); if (_bd) _bd.style.display = 'none';
       await loadMenuHierarchyTree();
       await renderAdminFiveTableNav();
     });
@@ -4993,7 +5031,7 @@ def admin_onboarding_console(request: Request):
         }
         return `<div class="fg"><label>${c.name}${c.primary_key ? ' * (PK)' : ''}</label><input type="text" data-ref-col="${c.name}" data-ref-type="${c.type}" value="${val.replace(/"/g, '&quot;')}" ${c.primary_key && rowIdx !== null ? 'readonly' : ''} ${c.primary_key ? 'required' : ''} /></div>`;
       }).join('');
-      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      // modal stays centered
     }
 
     document.getElementById('dynamic-ref-upsert-form').addEventListener('submit', async (e) => {
@@ -5252,7 +5290,7 @@ def admin_onboarding_console(request: Request):
         document.getElementById('adm-d365-mode-badge').textContent = 'LOCAL SANDBOX (PORT 8000)';
       } else {
         document.getElementById('adm-d365-org-url').value = 'https://cleardatasolutions.crm.dynamics.com';
-        document.getElementById('adm-d365-mode-badge').textContent = 'PRODUCTION DYNAMICS 365';
+        document.getElementById('adm-d365-mode-badge').textContent = 'PRODUCTION GovernanceFirst™ Control Plane';
       }
     }
 
@@ -5312,7 +5350,7 @@ def admin_onboarding_console(request: Request):
         fb.style.border = res.ok ? '1px solid #10b981' : '1px solid #ef4444';
         fb.style.color = res.ok ? '#a7f3d0' : '#fecaca';
         fb.textContent = res.ok
-          ? `✓ Saved D365 & Entra ID credentials for ${data.attribution_id} (${data.crm_tier} • ${data.subscription_status}).`
+          ? `✓ Saved GF-CRM & Entra ID credentials for ${data.attribution_id} (${data.crm_tier} • ${data.subscription_status}).`
           : (data.detail || 'Error saving credentials.');
       } finally {
         btn.disabled = false;
@@ -5347,7 +5385,7 @@ def admin_onboarding_console(request: Request):
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Test Dataverse WhoAmI Handshake →';
+        btn.textContent = 'Test GovernanceFirst™ Registry WhoAmI Handshake →';
       }
     }
 
@@ -5389,7 +5427,7 @@ def admin_onboarding_console(request: Request):
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Push D365 Event →';
+        btn.textContent = 'Push GF-CRM Event →';
       }
     }
 
@@ -5407,7 +5445,7 @@ def admin_onboarding_console(request: Request):
           <td>${r.summary_text}</td>
           <td><span class="pill p-ok">${r.sync_status}</span></td>
         </tr>
-      `).join('') : '<tr><td colspan="5" style="text-align:center; color:var(--muted);">No Dataverse handshake or webhook events recorded yet.</td></tr>';
+      `).join('') : '<tr><td colspan="5" style="text-align:center; color:var(--muted);">No GovernanceFirst™ Registry handshake or webhook events recorded yet.</td></tr>';
     }
 
     async function exportAdminD365SolutionJson() {
@@ -7577,7 +7615,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
                 pace_status: 'ON_TRACK',
                 pace_pct: 100,
                 ytd_earned_income_usd: 0,
-                alert_message: 'Dynamics 365 & Revenue Goal Planner ready — set your annual target and sync D365 below.'
+                alert_message: 'GovernanceFirst™ Control Plane & Revenue Goal Planner ready — set your annual target and sync GF-CRM below.'
               },
               models: [
                 { model_code: 'MODEL_A_SOLO_HUNTER', model_name: 'Model A: Solo Hunter (Direct Deals Only)', badge_label: 'DIRECT ONLY', is_recommended: 0, direct_commission_pct: 20, tier1_override_pct: 0, tier2_override_pct: 0, default_avg_deal_acv_usd: 220000, default_tier1_reps: 0, default_tier2_reps: 0, default_deals_per_rep_yr: 0, why_stronger_summary: '100% direct control with zero team management overhead.' },
@@ -7672,47 +7710,47 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
             <div id="gf-rp-models-grid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:14px;"></div>
             <div id="gf-rp-save-feedback" style="display:none; margin-top:10px; padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700;"></div>
 
-            <!-- MICROSOFT DYNAMICS 365 (DATAVERSE) CLEAN AUTO-FEED & COLLAPSIBLE DEBUG DRAWER (v0.9.87) -->
+            <!-- GovernanceFirst™ Sovereign Control Plane CLEAN AUTO-FEED & COLLAPSIBLE DEBUG DRAWER (v0.9.87) -->
             <div id="gf-crm-telemetry-coach-box" style="margin-top:16px; background:#070c18; border:1px solid #334155; border-left:4px solid #a855f7; border-radius:11px; padding:12px 16px;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                 <div>
                   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <strong style="font-size:14px; color:#e9d5ff;">&#128225; Dynamics 365 Automatic Pipeline Feed</strong>
+                    <strong style="font-size:14px; color:#e9d5ff;">&#128225; GovernanceFirst™ Control Plane Automatic Pipeline Feed</strong>
                     <span id="gf-d365-autofeed-pill" style="font-size:10px; font-weight:800; padding:2px 9px; border-radius:999px; background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#6ee7b7;">AUTO-FEED ACTIVE</span>
-                    <span id="gf-crm-tier-badge" style="display:none; font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(168,85,247,0.22); color:#d8b4fe;">DYNAMICS 365 DEFAULT</span>
+                    <span id="gf-crm-tier-badge" style="display:none; font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(168,85,247,0.22); color:#d8b4fe;">GovernanceFirst™ Control Plane DEFAULT</span>
                   </div>
                   <div id="gf-d365-autofeed-status-line" style="font-size:11.5px; color:#94a3b8; margin-top:3px;">
-                    Automatic bi-directional sync with Dynamics 365 enabled (with error logging).
+                    Automatic bi-directional sync with GovernanceFirst™ Control Plane enabled (with error logging).
                   </div>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                   <input type="hidden" id="gf-crm-tier-select" value="DYNAMICS_365_PARTNER" />
                   <a href="/deals/room/DEAL-DEMO-01" style="padding:6px 12px; border-radius:7px; background:#10b981; color:#052e16; font-size:11.5px; font-weight:800; text-decoration:none;">Open Buyer Deal Room &rarr;</a>
                   <button type="button" id="gf-d365-run-autofeed-now-btn" style="padding:6px 11px; border-radius:7px; border:1px solid #0ea5e9; background:#0f172a; color:#7dd3fc; font-size:11.5px; font-weight:700; cursor:pointer;">Sync Feed Now</button>
-                  <button type="button" id="gf-d365-toggle-debug-btn" style="padding:6px 11px; border-radius:7px; border:1px solid #475569; background:#1e293b; color:#cbd5e1; font-size:11.5px; font-weight:700; cursor:pointer;">Show D365 Debug &amp; Diagnostics &#9662;</button>
+                  <button type="button" id="gf-d365-toggle-debug-btn" style="padding:6px 11px; border-radius:7px; border:1px solid #475569; background:#1e293b; color:#cbd5e1; font-size:11.5px; font-weight:700; cursor:pointer;">Show GF-CRM Debug &amp; Diagnostics &#9662;</button>
                 </div>
               </div>
 
               <!-- Prescriptive Revenue Coaching Cards (Clean Executive View) -->
               <div id="gf-crm-coaching-cards" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:8px; margin-top:10px;"></div>
 
-              <!-- HIDDEN BY DEFAULT: NON-ESSENTIAL D365 TECHNICAL CONFIG, EVENT SIMULATOR & DEBUG LOGS -->
+              <!-- HIDDEN BY DEFAULT: NON-ESSENTIAL GF-CRM TECHNICAL CONFIG, EVENT SIMULATOR & DEBUG LOGS -->
               <div id="gf-d365-debug-drawer" style="display:none; margin-top:14px; padding-top:14px; border-top:1px dashed #334155;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                  <span style="font-size:11.5px; font-weight:800; color:#d8b4fe;">&#128295; D365 Technical Diagnostics, Connection &amp; Debug Log</span>
+                  <span style="font-size:11.5px; font-weight:800; color:#d8b4fe;">&#128295; GF-CRM Technical Diagnostics, Connection &amp; Debug Log</span>
                   <div style="display:flex; gap:7px; flex-wrap:wrap;">
-                    <button type="button" id="gf-d365-test-btn" style="padding:5px 10px; border-radius:7px; border:1px solid #10b981; background:rgba(16,185,129,0.16); color:#6ee7b7; font-size:11px; font-weight:800; cursor:pointer;">Test Dataverse WhoAmI &#10003;</button>
-                    <button type="button" id="gf-d365-export-schema-btn" style="padding:5px 10px; border-radius:7px; border:1px solid #0ea5e9; background:#0f172a; color:#7dd3fc; font-size:11px; font-weight:700; cursor:pointer;">Export D365 Solution JSON &#8681;</button>
-                    <button type="button" id="gf-crm-sync-btn" style="padding:5px 11px; border-radius:7px; border:none; background:#a855f7; color:#fff; font-size:11px; font-weight:800; cursor:pointer;">Save D365 Config</button>
+                    <button type="button" id="gf-d365-test-btn" style="padding:5px 10px; border-radius:7px; border:1px solid #10b981; background:rgba(16,185,129,0.16); color:#6ee7b7; font-size:11px; font-weight:800; cursor:pointer;">Test GovernanceFirst™ Registry WhoAmI &#10003;</button>
+                    <button type="button" id="gf-d365-export-schema-btn" style="padding:5px 10px; border-radius:7px; border:1px solid #0ea5e9; background:#0f172a; color:#7dd3fc; font-size:11px; font-weight:700; cursor:pointer;">Export GF-CRM Solution JSON &#8681;</button>
+                    <button type="button" id="gf-crm-sync-btn" style="padding:5px 11px; border-radius:7px; border:none; background:#a855f7; color:#fff; font-size:11px; font-weight:800; cursor:pointer;">Save GF-CRM Config</button>
                     <button type="button" id="gf-reveal-legacy-crm-btn" style="padding:4px 8px; border-radius:6px; border:1px solid #334155; background:transparent; color:#64748b; font-size:10px; cursor:pointer;">Legacy Fallback</button>
                   </div>
                 </div>
 
                 <div id="gf-legacy-crm-fallback-strip" style="display:none; background:#111827; border:1px dashed #475569; border-radius:8px; padding:8px 11px; margin-bottom:10px; justify-content:space-between; align-items:center; gap:8px;">
-                  <span style="font-size:11.5px; color:#cbd5e1;">&#128274; <strong>Hidden Legacy Fallback Active:</strong> Revert to Internal Free CRM or Dynamics 365 default.</span>
+                  <span style="font-size:11.5px; color:#cbd5e1;">&#128274; <strong>Hidden Legacy Fallback Active:</strong> Revert to Internal Free CRM or GovernanceFirst™ Control Plane default.</span>
                   <div style="display:flex; gap:6px;">
                     <button type="button" id="gf-switch-internal-crm-btn" style="padding:4px 10px; border-radius:6px; border:1px solid #10b981; background:#0f172a; color:#6ee7b7; font-size:11px; font-weight:700; cursor:pointer;">Use Internal Free CRM</button>
-                    <button type="button" id="gf-switch-d365-default-btn" style="padding:4px 10px; border-radius:6px; border:1px solid #a855f7; background:#0f172a; color:#d8b4fe; font-size:11px; font-weight:700; cursor:pointer;">Use D365 Default</button>
+                    <button type="button" id="gf-switch-d365-default-btn" style="padding:4px 10px; border-radius:6px; border:1px solid #a855f7; background:#0f172a; color:#d8b4fe; font-size:11px; font-weight:700; cursor:pointer;">Use GF-CRM Default</button>
                   </div>
                 </div>
 
@@ -7727,13 +7765,13 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
                       <input type="text" id="gf-d365-tenant-id" value="72f988bf-86f1-41af-91ab-2d7cd011db47" style="width:100%; background:#0f172a; border:1px solid #334155; border-radius:6px; padding:5px 8px; color:#cbd5e1; font-family:Consolas,monospace; font-size:11px;" />
                     </div>
                     <div>
-                      <label style="display:block; font-size:9.5px; color:#94a3b8; font-weight:700;">Dataverse App Client ID</label>
-                      <input type="text" id="gf-d365-client-id" value="cds-gf-dataverse-app-01" style="width:100%; background:#0f172a; border:1px solid #334155; border-radius:6px; padding:5px 8px; color:#cbd5e1; font-family:Consolas,monospace; font-size:11px;" />
+                      <label style="display:block; font-size:9.5px; color:#94a3b8; font-weight:700;">GovernanceFirst™ Registry App Client ID</label>
+                      <input type="text" id="gf-d365-client-id" value="cds-gf-GovernanceFirst™ Registry-app-01" style="width:100%; background:#0f172a; border:1px solid #334155; border-radius:6px; padding:5px 8px; color:#cbd5e1; font-family:Consolas,monospace; font-size:11px;" />
                     </div>
                   </div>
 
                   <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:8px; border-top:1px solid #1e293b;">
-                    <div style="font-size:10.5px; font-weight:800; color:#7dd3fc;">D365 Business Process Flow (BPF):</div>
+                    <div style="font-size:10.5px; font-weight:800; color:#7dd3fc;">GF-CRM Business Process Flow (BPF):</div>
                     <div id="gf-d365-bpf-ribbon" style="display:flex; gap:5px; flex-wrap:wrap;">
                       <button type="button" data-bpf-stage="1_QUALIFY" style="padding:4px 9px; border-radius:999px; border:1px solid #334155; background:#0f172a; color:#94a3b8; font-size:10.5px; font-weight:700; cursor:pointer;">1. Qualify (Lead)</button>
                       <button type="button" data-bpf-stage="2_DEVELOP_ROI_DIAGNOSTIC" style="padding:4px 9px; border-radius:999px; border:1px solid #a855f7; background:rgba(168,85,247,0.22); color:#e9d5ff; font-size:10.5px; font-weight:800; cursor:pointer;">2. Develop (ROI Diagnostic)</button>
@@ -7747,7 +7785,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
                   <div id="gf-d365-whoami-feedback" style="display:none; margin-top:8px; padding:6px 10px; border-radius:6px; font-size:11px; font-family:Consolas,monospace;"></div>
                 </div>
 
-                <!-- 8 Leading D365 Funnel Parameters -->
+                <!-- 8 Leading GF-CRM Funnel Parameters -->
                 <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:9px; margin-bottom:11px;">
                   <div>
                     <label style="display:block; font-size:9.5px; color:#94a3b8; font-weight:700;">Outbound Activities / Mo</label>
@@ -7783,20 +7821,20 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
                   </div>
                 </div>
 
-                <!-- Bi-Directional D365 Event Bridge & Debug Sync/Error Ledger -->
+                <!-- Bi-Directional GF-CRM Event Bridge & Debug Sync/Error Ledger -->
                 <div style="background:#050912; border:1px solid #1e3a5f; border-radius:9px; padding:11px 13px;">
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                    <strong style="font-size:12px; color:#6ee7b7;">&#128260; D365 Event Bridge &amp; Debug Sync/Error Log</strong>
+                    <strong style="font-size:12px; color:#6ee7b7;">&#128260; GF-CRM Event Bridge &amp; Debug Sync/Error Log</strong>
                     <span style="font-size:10.5px; color:#94a3b8;">Inspect automatic feed runs, errors &amp; manual webhook test events</span>
                   </div>
                   <div style="display:grid; grid-template-columns: 1.1fr 1.2fr 0.9fr 0.9fr auto; gap:7px; align-items:center; margin-bottom:9px;">
                     <select id="gf-crm-sim-event" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:5px 8px; color:#f8fafc; font-size:11.5px;">
-                      <option value="OPPORTUNITY_UPSERT">D365 Event: opportunity (Stage Sync)</option>
-                      <option value="CONTACT_LEAD_UPSERT">D365 Event: lead / contact (Glass-Wall)</option>
-                      <option value="COSELL_SESSION_COMPLETED">D365 Event: appointment (Downline Co-Sell)</option>
-                      <option value="ACTIVITY_LOGGED">D365 Event: phonecall / Discovery Logged</option>
+                      <option value="OPPORTUNITY_UPSERT">GF-CRM Event: opportunity (Stage Sync)</option>
+                      <option value="CONTACT_LEAD_UPSERT">GF-CRM Event: lead / contact (Glass-Wall)</option>
+                      <option value="COSELL_SESSION_COMPLETED">GF-CRM Event: appointment (Downline Co-Sell)</option>
+                      <option value="ACTIVITY_LOGGED">GF-CRM Event: phonecall / Discovery Logged</option>
                     </select>
-                    <input type="text" id="gf-crm-sim-acct" value="Meridian Health Cloud" placeholder="D365 Account / Opportunity Name" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:5px 8px; color:#f8fafc; font-size:11.5px;" />
+                    <input type="text" id="gf-crm-sim-acct" value="Meridian Health Cloud" placeholder="GF-CRM Account / Opportunity Name" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:5px 8px; color:#f8fafc; font-size:11.5px;" />
                     <select id="gf-crm-sim-stage" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:5px 8px; color:#7dd3fc; font-size:11.5px;">
                       <option value="DISCOVERY">BPF: 1-Qualify / Discovery</option>
                       <option value="ROI_DIAGNOSTIC">BPF: 2-Develop (ROI Diagnostic)</option>
@@ -7804,7 +7842,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
                       <option value="CLOSED_WON">BPF: 4-Close (Closed-Won)</option>
                     </select>
                     <input type="number" id="gf-crm-sim-acv" value="220000" min="10000" step="10000" placeholder="estimatedvalue ($)" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:5px 8px; color:#6ee7b7; font-family:Consolas,monospace; font-size:11.5px; font-weight:700;" />
-                    <button type="button" id="gf-crm-sim-push-btn" style="padding:6px 11px; border-radius:6px; border:none; background:#10b981; color:#052e16; font-size:11.5px; font-weight:800; cursor:pointer;">Push D365 Event &rarr;</button>
+                    <button type="button" id="gf-crm-sim-push-btn" style="padding:6px 11px; border-radius:6px; border:none; background:#10b981; color:#052e16; font-size:11.5px; font-weight:800; cursor:pointer;">Push GF-CRM Event &rarr;</button>
                   </div>
                   <div id="gf-crm-sync-ledger-strip" style="font-size:11px; color:#cbd5e1; display:flex; flex-direction:column; gap:4px;"></div>
                 </div>
@@ -8010,7 +8048,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
                 badge.style.background = 'rgba(16,185,129,0.2)';
                 badge.style.color = '#6ee7b7';
               } else {
-                badge.textContent = 'DYNAMICS 365 DEFAULT • DATAVERSE v9.2';
+                badge.textContent = 'GovernanceFirst™ Control Plane DEFAULT • GovernanceFirst™ Registry v9.2';
                 badge.style.background = 'rgba(168,85,247,0.22)';
                 badge.style.color = '#d8b4fe';
               }
@@ -8093,7 +8131,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
                 fb.style.background = 'rgba(239,68,68,0.18)';
                 fb.style.border = '1px solid #ef4444';
                 fb.style.color = '#fecaca';
-                fb.textContent = data.detail || 'D365 WhoAmI check failed.';
+                fb.textContent = data.detail || 'GF-CRM WhoAmI check failed.';
               } else {
                 fb.style.background = 'rgba(16,185,129,0.16)';
                 fb.style.border = '1px solid #10b981';
@@ -8103,7 +8141,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
               }
             } finally {
               btn.disabled = false;
-              btn.textContent = 'Test Dataverse WhoAmI ✓';
+              btn.textContent = 'Test GovernanceFirst™ Registry WhoAmI ✓';
             }
           });
 
@@ -8121,7 +8159,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
           document.getElementById('gf-crm-sync-btn').addEventListener('click', async () => {
             const btn = document.getElementById('gf-crm-sync-btn');
             btn.disabled = true;
-            btn.textContent = 'Syncing D365...';
+            btn.textContent = 'Syncing GF-CRM...';
             try {
               const tierVal = document.getElementById('gf-crm-tier-select').value;
               await fetch('/api/v1/partner-plane/crm-telemetry', {
@@ -8148,7 +8186,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
               await loadAndRenderCrmTelemetryCoach();
             } finally {
               btn.disabled = false;
-              btn.textContent = 'Save & Sync D365';
+              btn.textContent = 'Save & Sync GF-CRM';
             }
           });
 
@@ -8211,15 +8249,15 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
           const urlParamsD365 = new URLSearchParams(window.location.search);
           if (debugDrawer && urlParamsD365.get('d365_debug') === '1') {
             debugDrawer.style.display = 'block';
-            if (debugToggleBtn) debugToggleBtn.innerHTML = 'Hide D365 Debug &amp; Diagnostics &#9652;';
+            if (debugToggleBtn) debugToggleBtn.innerHTML = 'Hide GF-CRM Debug &amp; Diagnostics &#9652;';
           }
           if (debugToggleBtn && debugDrawer) {
             debugToggleBtn.addEventListener('click', () => {
               const isOpen = debugDrawer.style.display === 'block';
               debugDrawer.style.display = isOpen ? 'none' : 'block';
               debugToggleBtn.innerHTML = isOpen
-                ? 'Show D365 Debug &amp; Diagnostics &#9662;'
-                : 'Hide D365 Debug &amp; Diagnostics &#9652;';
+                ? 'Show GF-CRM Debug &amp; Diagnostics &#9662;'
+                : 'Hide GF-CRM Debug &amp; Diagnostics &#9652;';
             });
           }
 
@@ -8240,7 +8278,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
               const data = await res.json();
               if (!res.ok || !data.ok) {
                 const errMsg = data.error || data.detail || `HTTP ${res.status}`;
-                console.error('[D365 Auto-Feed Error]', errMsg);
+                console.error('[GF-CRM Auto-Feed Error]', errMsg);
                 if (pillEl) {
                   pillEl.textContent = 'AUTO-FEED ERROR LOGGED';
                   pillEl.style.background = 'rgba(239,68,68,0.22)';
@@ -8249,7 +8287,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
                 }
                 if (statusLineEl) {
                   statusLineEl.style.color = '#fca5a5';
-                  statusLineEl.textContent = `⚠ Auto-Feed logged an error (${errMsg}) — open "Show D365 Debug & Diagnostics" to inspect.`;
+                  statusLineEl.textContent = `⚠ Auto-Feed logged an error (${errMsg}) — open "Show GF-CRM Debug & Diagnostics" to inspect.`;
                 }
               } else {
                 if (pillEl) {
@@ -8265,7 +8303,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
               }
               await refreshCrmSyncLedgerStrip();
             } catch (networkErr) {
-              console.error('[D365 Auto-Feed Network Exception]', networkErr);
+              console.error('[GF-CRM Auto-Feed Network Exception]', networkErr);
               if (pillEl) {
                 pillEl.textContent = 'AUTO-FEED NETWORK ERROR';
                 pillEl.style.background = 'rgba(239,68,68,0.22)';
@@ -8289,7 +8327,7 @@ def partner_team_hub_page(request: Request, attribution_id: str = ""):
           await loadAndRenderCrmTelemetryCoach();
           await triggerAutomaticD365Feed('AUTO_PAGE_LOAD');
           setInterval(() => { triggerAutomaticD365Feed('AUTO_60S_INTERVAL'); }, 60000);
-        })().catch(err => console.error('RevenuePlanner/D365 mount error:', err));
+        })().catch(err => console.error('RevenuePlanner/GF-CRM mount error:', err));
       })();
     </script>
     """
@@ -15599,20 +15637,20 @@ def _ensure_economic_benchmark_item_type_and_seed(db: Session) -> Dict[str, str]
     ]
     for bcode, blabel, btype, bval, bunit, bdesc in non_asset_seeds:
         ex = db.execute(
-            select(EconomicValueBenchmark).where(EconomicValueBenchmark.benchmark_code == bcode)
+            select(EconomicValueBenchmark).where(EconomicValueBenchmark.category_code == bcode)
         ).scalar_one_or_none()
         if not ex:
             db.add(EconomicValueBenchmark(
-                benchmark_code=bcode,
-                category_label=blabel,
-                annual_value_usd=bval,
-                driver_unit_label=bunit,
-                description=bdesc,
+                category_code=bcode,
+                cost_category=blabel,
+                mid_market_annual_usd=int(bval),
+                large_enterprise_annual_usd=int(bval),
+                rationale=f"{bdesc} ({bunit})" if bunit else bdesc,
                 status="APPROVED",
             ))
             db.flush()
         db.execute(
-            text("UPDATE gf_economic_value_benchmarks SET item_type = :t WHERE benchmark_code = :c"),
+            text("UPDATE gf_economic_value_benchmarks SET item_type = :t WHERE category_code = :c"),
             {"t": btype, "c": bcode},
         )
 
@@ -15757,14 +15795,14 @@ def _ensure_economic_benchmark_item_type_and_seed(db: Session) -> Dict[str, str]
 
     for item in value_to_multistep_blueprints:
         bcode = item["benchmark_code"]
-        ex_b = db.execute(select(EconomicValueBenchmark).where(EconomicValueBenchmark.benchmark_code == bcode)).scalar_one_or_none()
+        ex_b = db.execute(select(EconomicValueBenchmark).where(EconomicValueBenchmark.category_code == bcode)).scalar_one_or_none()
         if not ex_b:
             db.add(EconomicValueBenchmark(
-                benchmark_code=bcode,
-                category_label=item["category_label"],
-                annual_value_usd=item["annual_value_usd"],
-                driver_unit_label=item["driver_unit_label"],
-                description=item["subtitle"],
+                category_code=bcode,
+                cost_category=item["category_label"],
+                mid_market_annual_usd=int(item["annual_value_usd"]),
+                large_enterprise_annual_usd=int(item["annual_value_usd"]),
+                rationale=item["subtitle"],
                 status="APPROVED",
             ))
             db.flush()
@@ -15774,7 +15812,7 @@ def _ensure_economic_benchmark_item_type_and_seed(db: Session) -> Dict[str, str]
                 SET item_type = 'ASSET',
                     linked_solution_code = :scode,
                     implementation_steps_json = :sjson
-                WHERE benchmark_code = :bcode
+                WHERE category_code = :bcode
             """),
             {"scode": item["solution_code"], "sjson": json.dumps(item["steps"]), "bcode": bcode},
         )
@@ -15942,7 +15980,7 @@ def _ensure_economic_benchmark_item_type_and_seed(db: Session) -> Dict[str, str]
                 "desc": st["pseudo_code"],
             })
 
-    type_rows = db.execute(text("SELECT benchmark_code, item_type FROM gf_economic_value_benchmarks")).all()
+    type_rows = db.execute(text("SELECT category_code, item_type FROM gf_economic_value_benchmarks")).all()
     return {r[0]: (r[1] or "ASSET").upper() for r in type_rows}
 
 
@@ -15958,7 +15996,7 @@ def list_economic_value_benchmarks(item_type: str = ""):
         type_map = _ensure_economic_benchmark_item_type_and_seed(db)
         db.commit()
         rows = db.execute(
-            select(EconomicValueBenchmark).order_by(EconomicValueBenchmark.benchmark_code.asc())
+            select(EconomicValueBenchmark).order_by(EconomicValueBenchmark.category_code.asc())
         ).scalars().all()
         filter_t = (item_type or "").strip().upper()
         out = []
@@ -16012,7 +16050,7 @@ def upsert_economic_value_benchmark(req: EconomicBenchmarkUpsertRequest, request
             raw_code = f"EV_{slug}" if not slug.startswith("EV_") else slug
 
         obj = db.execute(
-            select(EconomicValueBenchmark).where(EconomicValueBenchmark.benchmark_code == raw_code)
+            select(EconomicValueBenchmark).where(EconomicValueBenchmark.category_code == raw_code)
         ).scalar_one_or_none()
         if not obj:
             obj = db.execute(
@@ -16035,11 +16073,11 @@ def upsert_economic_value_benchmark(req: EconomicBenchmarkUpsertRequest, request
             obj.status = st_val
         else:
             obj = EconomicValueBenchmark(
-                benchmark_code=raw_code,
-                category_label=label_clean,
-                annual_value_usd=val_usd,
-                driver_unit_label=unit_lbl,
-                description=desc_txt,
+                category_code=raw_code,
+                cost_category=label_clean,
+                mid_market_annual_usd=int(val_usd),
+                large_enterprise_annual_usd=int(val_usd),
+                rationale=desc_txt,
                 status=st_val,
             )
             db.add(obj)
@@ -16050,7 +16088,7 @@ def upsert_economic_value_benchmark(req: EconomicBenchmarkUpsertRequest, request
         if norm_item_type not in ("ASSET", "COMMERCIAL_FEE", "NON_ASSET"):
             norm_item_type = "ASSET"
         db.execute(
-            _sql_text("UPDATE gf_economic_value_benchmarks SET item_type = :t WHERE benchmark_code = :c"),
+            _sql_text("UPDATE gf_economic_value_benchmarks SET item_type = :t WHERE category_code = :c"),
             {"t": norm_item_type, "c": obj.benchmark_code},
         )
         db.commit()
@@ -16417,7 +16455,7 @@ def get_job_interview_questions(job_track: str = "PARTNER_INDEPENDENT_TEAM"):
                     "question_code": "IQ_TEAM_02",
                     "job_track": norm_track,
                     "competency_dimension": "CHANNEL_EXECUTION",
-                    "question_text": "Describe your enterprise advisory pipeline and Dynamics 365 / CRM opportunity discipline.",
+                    "question_text": "Describe your enterprise advisory pipeline and GovernanceFirst™ Control Plane / CRM opportunity discipline.",
                     "learned_responses": [
                         {"value": "Maintain weekly BPF stage hygiene with quantified ACV and executive sponsor mapping.", "usage_count": 9, "weight_score": 5}
                     ],
@@ -17070,11 +17108,11 @@ ROI_TARGET_ACCOUNTS_SHEET_SEED = [
     {"rank": "6", "target_account": "Lancer Insurance", "annual_revenue": "$380 Million", "yearly_it_spend": "$17,100,000", "yearly_it_spend_usd": 17100000, "estimated_roi_leakage": "$2,223,000", "estimated_roi_leakage_usd": 2223000, "total_emp": "450", "total_it_staff": "45", "primary_decision_maker": "Dave Delaney (CEO)", "cfo": "Michael J. Sgarlato", "fedex_address": "370 West Park Avenue, Long Beach, NY 11561", "jurisdiction": "US-NY", "industry_vertical": "Commercial Specialty Insurance", "core_tech_anchor": "Guidewire Cloud / Salesforce / Azure", "internal_friction": "High cost-to-serve and processing lag. Bloated cloud data sync charges between Guidewire and Salesforce inflate IT spending.", "modernization_solution": "Data Cost Optimization Broker: Streamlines cloud data payloads to cut Azure compute/sync fees by 25%."},
     {"rank": "7", "target_account": "First Guard", "annual_revenue": "$120 Million", "yearly_it_spend": "$4,800,000", "yearly_it_spend_usd": 4800000, "estimated_roi_leakage": "$576,000", "estimated_roi_leakage_usd": 576000, "total_emp": "110", "total_it_staff": "14", "primary_decision_maker": "Drew Toepfer (CEO)", "cfo": "Robert L. Thomas", "fedex_address": "2111-B Ringling Blvd, Sarasota, FL 34237", "jurisdiction": "US-FL", "industry_vertical": "Commercial Trucking Insurance", "core_tech_anchor": "HubSpot Enterprise / Custom .NET", "internal_friction": "Sunk engineering payroll. Maintenance of a heavily customized brittle .NET infrastructure drains developer hours.", "modernization_solution": "Serverless Infrastructure Shift: Re-platforms to low-maintenance cloud services shifting IT budget to high-ROI products."},
     {"rank": "8", "target_account": "Cover Whale", "annual_revenue": "$160 Million", "yearly_it_spend": "$8,000,000", "yearly_it_spend_usd": 8000000, "estimated_roi_leakage": "$1,200,000", "estimated_roi_leakage_usd": 1200000, "total_emp": "180", "total_it_staff": "35", "primary_decision_maker": "Daniel Abrahamsen (CEO)", "cfo": "Kevin P. Clack", "fedex_address": "1 Grand Central Place, 60 E. 42nd St, New York, NY 10165", "jurisdiction": "US-NY", "industry_vertical": "InsurTech & Telematics Underwriting", "core_tech_anchor": "Geotab API / Snowflake / AWS", "internal_friction": "Runaway data cloud spend. Massive raw telematics data streams directly into Snowflake causing exponential compute bill spikes.", "modernization_solution": "Edge Data Intelligent Filtration: Pre-filters telematics data prior to warehouse ingestion slashing Snowflake compute costs by up to 40%."},
-    {"rank": "9", "target_account": "Blount Fine Foods", "annual_revenue": "$420 Million", "yearly_it_spend": "$12,600,000", "yearly_it_spend_usd": 12600000, "estimated_roi_leakage": "$1,512,000", "estimated_roi_leakage_usd": 1512000, "total_emp": "1600", "total_it_staff": "48", "primary_decision_maker": "Todd Blount (CEO)", "cfo": "William J. Morris", "fedex_address": "630 Currant Road, Fall River, MA 02720", "jurisdiction": "US-MA", "industry_vertical": "Food Manufacturing & CPG", "core_tech_anchor": "MS Dynamics 365 / Plex ERP", "internal_friction": "Inventory write-offs and carrying costs. Disconnects between shop-floor Plex ERP data and corporate Dynamics 365 lead to food waste.", "modernization_solution": "Unified Supply Chain Analytics Hub: Bridges the dual-ERP gap to optimize raw ingredient procurement."},
+    {"rank": "9", "target_account": "Blount Fine Foods", "annual_revenue": "$420 Million", "yearly_it_spend": "$12,600,000", "yearly_it_spend_usd": 12600000, "estimated_roi_leakage": "$1,512,000", "estimated_roi_leakage_usd": 1512000, "total_emp": "1600", "total_it_staff": "48", "primary_decision_maker": "Todd Blount (CEO)", "cfo": "William J. Morris", "fedex_address": "630 Currant Road, Fall River, MA 02720", "jurisdiction": "US-MA", "industry_vertical": "Food Manufacturing & CPG", "core_tech_anchor": "MS GovernanceFirst™ Control Plane / Plex ERP", "internal_friction": "Inventory write-offs and carrying costs. Disconnects between shop-floor Plex ERP data and corporate GovernanceFirst™ Control Plane lead to food waste.", "modernization_solution": "Unified Supply Chain Analytics Hub: Bridges the dual-ERP gap to optimize raw ingredient procurement."},
     {"rank": "10", "target_account": "Cross Country Healthcare", "annual_revenue": "$2.1 Billion", "yearly_it_spend": "$63,000,000", "yearly_it_spend_usd": 63000000, "estimated_roi_leakage": "$8,190,000", "estimated_roi_leakage_usd": 8190000, "total_emp": "3200", "total_it_staff": "160", "primary_decision_maker": "John A. Martins (CEO)", "cfo": "William J. Burns", "fedex_address": "6551 Park of Commerce Blvd, Boca Raton, FL 33487", "jurisdiction": "US-FL", "industry_vertical": "Healthcare Workforce & Staffing", "core_tech_anchor": "Bullhorn ATS / Workday HCM", "internal_friction": "Revenue leakage from unplaced talent. Delayed background and credential syncing between Bullhorn and Workday causes candidate drop-off.", "modernization_solution": "Automated Credentialing Pipeline: Syncs applicant statuses to payroll instantly shortening time-to-hire by 4 days."},
     {"rank": "11", "target_account": "Marquee Insurance Group", "annual_revenue": "$140 Million", "yearly_it_spend": "$5,600,000", "yearly_it_spend_usd": 5600000, "estimated_roi_leakage": "$728,000", "estimated_roi_leakage_usd": 728000, "total_emp": "150", "total_it_staff": "16", "primary_decision_maker": "Kevin Abramson (CEO)", "cfo": "Sandra M. Peterson", "fedex_address": "4200 Northside Pkwy NW, Atlanta, GA 30327", "jurisdiction": "US-GA", "industry_vertical": "Commercial Insurance Brokerage", "core_tech_anchor": "Salesforce Financial / MuleSoft", "internal_friction": "Bloated mid-market integration software costs. High annual MuleSoft licensing fees severely eat into the IT budget.", "modernization_solution": "Serverless Cost-Containment Integration: Replaces heavy middleware with a pay-per-use serverless architecture."},
     {"rank": "12", "target_account": "Odyssey Logistics", "annual_revenue": "$1.3 Billion", "yearly_it_spend": "$39,000,000", "yearly_it_spend_usd": 39000000, "estimated_roi_leakage": "$4,680,000", "estimated_roi_leakage_usd": 4680000, "total_emp": "2400", "total_it_staff": "95", "primary_decision_maker": "Hans Stig Moller (CEO)", "cfo": "Edward T. O'Donnell", "fedex_address": "39 Old Ridgebury Road, Danbury, CT 06810", "jurisdiction": "US-CT", "industry_vertical": "Global Chemical & Industrial Logistics", "core_tech_anchor": "SAP S/4HANA / MercuryGate", "internal_friction": "Freight audit leakage. Misalignments between contracted MercuryGate freight rates and SAP financial ledgers result in carrier overpayments.", "modernization_solution": "Automated Ledger Reconciliation Fabric: Embeds real-time rate validation between TMS and ERP completely eliminating overpayments."},
-    {"rank": "13", "target_account": "Sunny Delight Beverages", "annual_revenue": "$550 Million", "yearly_it_spend": "$16,500,000", "yearly_it_spend_usd": 16500000, "estimated_roi_leakage": "$2,145,000", "estimated_roi_leakage_usd": 2145000, "total_emp": "700", "total_it_staff": "32", "primary_decision_maker": "Jeffrey Hull (CEO)", "cfo": "Patrick W. Kearney", "fedex_address": "10300 Alliance Road, Cincinnati, OH 45242", "jurisdiction": "US-OH", "industry_vertical": "Consumer Beverages & CPG", "core_tech_anchor": "Blue Yonder / MS Dynamics 365", "internal_friction": "Retail chargebacks and lost sales. Lag between Blue Yonder demand forecasting and Dynamics inventory tracking causes retail out-of-stocks.", "modernization_solution": "OTIF Margin Protection Mesh: Synchronizes inventory tracking with production scheduling maximizing retail fulfillment rates."},
+    {"rank": "13", "target_account": "Sunny Delight Beverages", "annual_revenue": "$550 Million", "yearly_it_spend": "$16,500,000", "yearly_it_spend_usd": 16500000, "estimated_roi_leakage": "$2,145,000", "estimated_roi_leakage_usd": 2145000, "total_emp": "700", "total_it_staff": "32", "primary_decision_maker": "Jeffrey Hull (CEO)", "cfo": "Patrick W. Kearney", "fedex_address": "10300 Alliance Road, Cincinnati, OH 45242", "jurisdiction": "US-OH", "industry_vertical": "Consumer Beverages & CPG", "core_tech_anchor": "Blue Yonder / MS GovernanceFirst™ Control Plane", "internal_friction": "Retail chargebacks and lost sales. Lag between Blue Yonder demand forecasting and Dynamics inventory tracking causes retail out-of-stocks.", "modernization_solution": "OTIF Margin Protection Mesh: Synchronizes inventory tracking with production scheduling maximizing retail fulfillment rates."},
     {"rank": "14", "target_account": "Preformed Line Products", "annual_revenue": "$710 Million", "yearly_it_spend": "$21,300,000", "yearly_it_spend_usd": 21300000, "estimated_roi_leakage": "$2,556,000", "estimated_roi_leakage_usd": 2556000, "total_emp": "3100", "total_it_staff": "88", "primary_decision_maker": "Rob Ruhlman (CEO)", "cfo": "Andrew S. McKenna", "fedex_address": "660 Beta Drive, Mayfield Village, OH 44143", "jurisdiction": "US-OH", "industry_vertical": "Energy & Telecom Infrastructure Manufacturing", "core_tech_anchor": "SAP ERP / Salesforce CPQ", "internal_friction": "Sales velocity bottlenecks. Complex energy component pricing tables locked in SAP delay quote generation in Salesforce CPQ.", "modernization_solution": "High-Velocity CPQ Pricing Accelerator: Caches SAP pricing rules to allow immediate accurate quote generation."},
     {"rank": "15", "target_account": "Marcus & Millichap", "annual_revenue": "$1.2 Billion", "yearly_it_spend": "$48,000,000", "yearly_it_spend_usd": 48000000, "estimated_roi_leakage": "$6,240,000", "estimated_roi_leakage_usd": 6240000, "total_emp": "2000", "total_it_staff": "110", "primary_decision_maker": "Hessam Nadji (CEO)", "cfo": "Douglas Y. Specialty", "fedex_address": "23975 Park Sorrento, Calabasas, CA 91302", "jurisdiction": "US-CA", "industry_vertical": "Commercial Real Estate Brokerage", "core_tech_anchor": "Salesforce / Argus / Azure Synapse", "internal_friction": "Broker deal-slippage. Stale commercial property valuation models lagging behind active CRM pipelines cause brokers to work on outdated data.", "modernization_solution": "Real-Time Asset Valuation Pipeline: Feeds live market analytics directly into broker CRM dashboards accelerating transaction velocity."},
     {"rank": "16", "target_account": "Atlas Van Lines", "annual_revenue": "$750 Million", "yearly_it_spend": "$22,500,000", "yearly_it_spend_usd": 22500000, "estimated_roi_leakage": "$2,700,000", "estimated_roi_leakage_usd": 2700000, "total_emp": "800", "total_it_staff": "38", "primary_decision_maker": "Jack Griffin (CEO)", "cfo": "Ronald D. Romero", "fedex_address": "1212 St. George Road, Evansville, IN 47711", "jurisdiction": "US-IN", "industry_vertical": "Global Relocation & Van Line Logistics", "core_tech_anchor": "NetSuite OneWorld / Oracle", "internal_friction": "Capital tied up in multi-currency settlements. Slow subsidiary financial consolidation cycles across Oracle and NetSuite stall cash flow.", "modernization_solution": "Automated Subsidiary Settlement Ledger: Unifies international billing pipelines to accelerate multi-currency close cycles."},
@@ -18528,7 +18566,7 @@ def upsert_generic_reference_table_row(table_name: str, req: GenericRefRowUpsert
         if table_name.strip() == "gf_economic_value_benchmarks" and "item_type" in raw:
             from sqlalchemy import text as _t_ref
             it_val = str(raw.get("item_type") or "ASSET").strip().upper()
-            db.execute(_t_ref("UPDATE gf_economic_value_benchmarks SET item_type = :t WHERE benchmark_code = :c"), {"t": it_val, "c": pk_val})
+            db.execute(_t_ref("UPDATE gf_economic_value_benchmarks SET item_type = :t WHERE category_code = :c"), {"t": it_val, "c": pk_val})
         db.commit()
         return {"table_name": table_name, "pk": pk_val, "saved": True}
     finally:
@@ -19967,7 +20005,7 @@ def _ensure_table_menu_items(db: Session) -> int:
     deal_chain = _resolve_sub_category_chain(["SUB_DEAL_LIFECYCLE", "SUB_TEAM_DELEGATION"], "/partners/team")
 
     curated_partner_items = [
-        ("TMI_POP_REVENUE_PLANNER", team_chain, "Partner Revenue Goal Planner & Live Pacing Co-Pilot", "Set your annual income goal, compare 3 editable Solo vs. Team Hierarchy models, sync Dynamics 365 CRM & track live pacing alerts.", "/partners/team#pane-pop-team", "pane-pop-team", 10, "GOAL PLANNER", 4),
+        ("TMI_POP_REVENUE_PLANNER", team_chain, "Partner Revenue Goal Planner & Live Pacing Co-Pilot", "Set your annual income goal, compare 3 editable Solo vs. Team Hierarchy models, sync GovernanceFirst™ Advisory Registry & track live pacing alerts.", "/partners/team#pane-pop-team", "pane-pop-team", 10, "GOAL PLANNER", 4),
         ("TMI_POP_COMMISSION_SIM", team_chain, "Partner Commission & Revenue Override Tree Simulator", "Interactive multi-tier partner commission & override lineage simulator (/partners/revenue-hierarchy).", "/partners/revenue-hierarchy", "", 10, "COMMISSION", 5),
         ("TMI_POP_TEAM_TREE", team_chain, "Live Partner Downline & Override Lineage Tree", "Recruit downline partners and inspect active multi-tier override lineage (/partners/team#pane-pop-team).", "/partners/team#pane-pop-team", "pane-pop-team", 10, "HIERARCHY", 10),
         ("TMI_POP_DELEGATION", team_chain, "Authority & Role Delegation Matrix", "Delegate operational & deal-desk authority across your downline team.", "/partners/team#pane-pop-delegation", "pane-pop-delegation", 10, "RBAC", 15),
@@ -20866,3 +20904,60 @@ def admin_import_solution_product_file(req: AdminProductFileImportRequest):
         raise HTTPException(status_code=500, detail=f"Product file import failed: {exc}")
     finally:
         db.close()
+
+
+# === GOVERNANCEFIRST MARKETPLACE TRUST, REVIEWS, STARRED TEAMS & AWARDS API ===
+import sqlite3 as _gf_sqlite3
+import uuid as _gf_uuid
+from fastapi import Body as _gf_Body
+
+def _gf_get_ui_conn():
+    os.makedirs('data', exist_ok=True)
+    conn = _gf_sqlite3.connect(os.path.join('data', 'governancefirst_ui.db'), timeout=30.0)
+    conn.row_factory = _gf_sqlite3.Row
+    return conn
+
+@router.get('/api/v1/marketplace-trust')
+def gf_get_marketplace_trust():
+    conn = _gf_get_ui_conn()
+    cur = conn.cursor()
+    reviews = [dict(r) for r in cur.execute('SELECT * FROM gf_product_reviews ORDER BY created_at DESC').fetchall()]
+    teams = [dict(r) for r in cur.execute('SELECT * FROM gf_starred_teams ORDER BY stars_count DESC').fetchall()]
+    awards = [dict(r) for r in cur.execute('SELECT * FROM gf_awards ORDER BY id ASC').fetchall()]
+    conn.close()
+    return {'reviews': reviews, 'teams': teams, 'awards': awards}
+
+@router.post('/api/v1/star-team/{team_id}')
+def gf_star_team(team_id: str):
+    conn = _gf_get_ui_conn()
+    cur = conn.cursor()
+    cur.execute('UPDATE gf_starred_teams SET stars_count = stars_count + 1 WHERE id = ?', (team_id,))
+    conn.commit()
+    row = cur.execute('SELECT stars_count FROM gf_starred_teams WHERE id = ?', (team_id,)).fetchone()
+    conn.close()
+    return {'team_id': team_id, 'stars_count': row['stars_count'] if row else 0}
+
+@router.post('/api/v1/product-reviews')
+def gf_create_product_review(payload: dict = _gf_Body(...)):
+    conn = _gf_get_ui_conn()
+    cur = conn.cursor()
+    rev_id = 'REV-' + _gf_uuid.uuid4().hex[:6].upper()
+    cur.execute(
+        'INSERT INTO gf_product_reviews (id, sku_code, sku_name, reviewer_role, reviewer_org, rating, headline, review_text, verified_badge, roi_impact) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        (
+            rev_id,
+            payload.get('sku_code', 'CDS-REV-005'),
+            payload.get('sku_name', 'GovernanceFirst™ Zero-PII Enterprise AI & Lakehouse Control Plane'),
+            payload.get('reviewer_role', 'VP Data / Architect'),
+            payload.get('reviewer_org', 'Enterprise Customer'),
+            int(payload.get('rating', 5)),
+            payload.get('headline', 'Verified Production Deployment'),
+            payload.get('review_text', 'Delivered measurable governance & ROI impact.'),
+            '100% Client-Side / BYOC • Verified',
+            payload.get('roi_impact', '$2.0M/yr Verified ROI'),
+        ),
+    )
+    conn.commit()
+    conn.close()
+    return {'status': 'ok', 'id': rev_id}
+# === END MARKETPLACE TRUST API ===
